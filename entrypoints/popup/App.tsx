@@ -517,7 +517,7 @@ function App() {
             <legend className="sr-only">Choose how to fill existing answers</legend>
             <p className="text-sm font-semibold">This form already has some answers.</p>
             <div className="mt-3 space-y-1">
-              <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition-colors ${fillMode === 'merge' ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+              <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border-2 px-3 py-2 transition-colors ${fillMode === 'merge' ? 'border-blue-600 bg-blue-100 text-blue-900 dark:border-blue-400 dark:bg-blue-900/60 dark:text-blue-100' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                 <input
                   type="radio"
                   name="fillMode"
@@ -528,13 +528,13 @@ function App() {
                   className="mt-0.5 accent-blue-600"
                 />
                 <span>
-                  <span className="block text-sm font-medium">{fillModeLabels.merge}</span>
-                  <span className="block text-xs text-gray-500 dark:text-gray-400">
+                  <span className="block text-sm font-semibold">{fillModeLabels.merge}</span>
+                  <span className={`block text-xs ${fillMode === 'merge' ? 'text-blue-800 dark:text-blue-200' : 'text-gray-500 dark:text-gray-400'}`}>
                     Keep existing answers and fill empty fields.
                   </span>
                 </span>
               </label>
-              <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition-colors ${fillMode === 'overwrite' ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+              <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border-2 px-3 py-2 transition-colors ${fillMode === 'overwrite' ? 'border-blue-600 bg-blue-100 text-blue-900 dark:border-blue-400 dark:bg-blue-900/60 dark:text-blue-100' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                 <input
                   type="radio"
                   name="fillMode"
@@ -544,8 +544,8 @@ function App() {
                   className="mt-0.5 accent-blue-600"
                 />
                 <span>
-                  <span className="block text-sm font-medium">{fillModeLabels.overwrite}</span>
-                  <span className="block text-xs text-gray-500 dark:text-gray-400">
+                  <span className="block text-sm font-semibold">{fillModeLabels.overwrite}</span>
+                  <span className={`block text-xs ${fillMode === 'overwrite' ? 'text-blue-800 dark:text-blue-200' : 'text-gray-500 dark:text-gray-400'}`}>
                     Fill empty fields and update existing answers.
                   </span>
                 </span>
