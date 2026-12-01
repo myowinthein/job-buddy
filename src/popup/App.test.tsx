@@ -419,12 +419,15 @@ describe('popup App — handleAutofill scan orchestration', () => {
     });
 
     renderApp();
-    fireEvent.click(await readyFill());
+    const fillButton = await readyFill();
+    fillButton.focus();
+    fireEvent.click(fillButton);
     expect(await screen.findByText('This form already has some answers.')).toBeTruthy();
     expect(screen.getByRole('radio', { name: /^Empty fields only/ })).toHaveProperty(
       'checked',
       true,
     );
+    expect(document.activeElement).toBe(fillButton);
   });
 
   it('dispatches an overwrite fill directly when the scan sums to zero pre-filled fields', async () => {

@@ -522,10 +522,9 @@ function App() {
                   type="radio"
                   name="fillMode"
                   value="merge"
-                  autoFocus
                   checked={fillMode === 'merge'}
                   onChange={() => setFillMode('merge')}
-                  className="mt-0.5 accent-blue-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
                 />
                 <span>
                   <span className="block text-sm font-semibold">{fillModeLabels.merge}</span>
@@ -541,7 +540,7 @@ function App() {
                   value="overwrite"
                   checked={fillMode === 'overwrite'}
                   onChange={() => setFillMode('overwrite')}
-                  className="mt-0.5 accent-blue-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
                 />
                 <span>
                   <span className="block text-sm font-semibold">{fillModeLabels.overwrite}</span>
