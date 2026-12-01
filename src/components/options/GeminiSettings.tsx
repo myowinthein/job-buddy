@@ -537,7 +537,7 @@ export function GeminiSettings({ resetInProgress = false }: { resetInProgress?: 
               href="https://aistudio.google.com/rate-limit"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:decoration-2 focus-visible:decoration-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 text-action rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
             >
               View usage and limits
               <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
