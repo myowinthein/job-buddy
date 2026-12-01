@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, act, within } from '@testing-library/react';
 
 vi.mock('@/src/components/options/QuickFillSettings', () => ({ QuickFillSettings: () => null }));
 vi.mock('@/src/quick-fill/preferences', () => ({ updateQuickFillPreferences: vi.fn().mockResolvedValue(undefined) }));
@@ -95,9 +95,12 @@ it('keeps Settings footer links without showing the installed version', async ()
   try {
     renderSection();
     const navigation = await screen.findByRole('navigation', { name: 'Settings links' });
-    expect(Array.from(navigation.querySelectorAll('a'), (link) => link.textContent?.trim())).toEqual([
-      'Documentation', 'Report an issue', 'Support on Ko-fi', 'Privacy Policy', 'Disclaimer',
-    ]);
+    const supportLinks = within(navigation).getByRole('group', { name: 'Support links' });
+    const legalLinks = within(navigation).getByRole('group', { name: 'Legal links' });
+    expect(within(supportLinks).getAllByRole('link').map((link) => link.textContent?.trim()))
+      .toEqual(['Documentation', 'Report an issue', 'Support on Ko-fi']);
+    expect(within(legalLinks).getAllByRole('link').map((link) => link.textContent?.trim()))
+      .toEqual(['Privacy Policy', 'Disclaimer']);
     expect(navigation.closest('footer')).not.toBeNull();
     expect(screen.queryByRole('link', { name: /release notes/i })).toBeNull();
   } finally {

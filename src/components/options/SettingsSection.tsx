@@ -1123,56 +1123,60 @@ export function SettingsSection({ onImportComplete, onResetComplete }: Props) {
         </button>
       </section>
 
-      <footer className="mt-8 border-t border-gray-200 pt-8 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
+      <footer className="mt-8 border-t border-gray-200 pt-4 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
         <nav
           aria-label="Settings links"
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 font-medium"
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 font-medium"
         >
-          <a
-            href="https://myowinthein.github.io/job-buddy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={footerLinkCls}
-          >
-            Documentation
-            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-          </a>
-          <a
-            href="https://github.com/myowinthein/job-buddy/issues/new/choose"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={footerLinkCls}
-          >
-            Report an issue
-            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-          </a>
-          <a
-            href="https://ko-fi.com/myowinthein"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${footerLinkCls} font-normal`}
-          >
-            Support on Ko-fi
-            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-          </a>
-          <a
-            href="https://myowinthein.github.io/job-buddy/legal/privacy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={footerLinkCls}
-          >
-            Privacy Policy
-            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-          </a>
-          <a
-            href="https://myowinthein.github.io/job-buddy/legal/disclaimer/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={footerLinkCls}
-          >
-            Disclaimer
-            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-          </a>
+          <div role="group" aria-label="Support links" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <a
+              href="https://myowinthein.github.io/job-buddy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkCls}
+            >
+              Documentation
+              <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+            </a>
+            <a
+              href="https://github.com/myowinthein/job-buddy/issues/new/choose"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkCls}
+            >
+              Report an issue
+              <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+            </a>
+            <a
+              href="https://ko-fi.com/myowinthein"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${footerLinkCls} font-normal`}
+            >
+              Support on Ko-fi
+              <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+            </a>
+          </div>
+          <div role="group" aria-label="Legal links" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <a
+              href="https://myowinthein.github.io/job-buddy/legal/privacy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkCls}
+            >
+              Privacy Policy
+              <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+            </a>
+            <a
+              href="https://myowinthein.github.io/job-buddy/legal/disclaimer/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkCls}
+            >
+              Disclaimer
+              <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+            </a>
+          </div>
         </nav>
       </footer>
 
