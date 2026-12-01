@@ -169,7 +169,8 @@ document.querySelectorAll('[data-visual-tour]').forEach((tour) => {
   select(controls[0], false);
 });
 
-const chapters = [...document.querySelectorAll('main > [id]')];
+const chapters = [...document.querySelectorAll(document.body.matches('.legal-page')
+  ? '.section > h2[id]' : 'main > [id]')];
 const chapterNavigation = document.querySelector('.chapter-nav');
 const links = [...(chapterNavigation?.querySelectorAll('a') ?? [])];
 // Use the current positions rather than only the last observer transition.
@@ -206,6 +207,8 @@ document.addEventListener('load', scheduleChapter, true);
 updateChapter();
 document.querySelectorAll('.mobile-contents a').forEach((link) => {
   link.addEventListener('click', () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target?.hasAttribute('tabindex')) target.focus({ preventScroll: true });
     link.closest('details').open = false;
   });
 });

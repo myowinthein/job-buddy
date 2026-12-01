@@ -17,6 +17,8 @@
 <a class="skip-link" href="#main">Skip to content</a>
     <!-- site:header:start -->
     <!-- site:header:end -->
+<div class="legal-layout{{contentsClass}}">
+{{contents}}
 <main class="page-wrap" id="main">
   <nav class="legal-navigation" aria-label="Document navigation">
     <a href="{{root}}">← Back to Job Buddy</a>
@@ -24,10 +26,13 @@
 <section class="section">
 {{heading}}
 <p class="section-subtitle">Last updated: <time datetime="{{updated}}">{{date}}</time></p>
+{{mobileContents}}
 {{body}}
 </section>
 </main>
+</div>
     <!-- site:footer:start -->
     <!-- site:footer:end -->
+<script src="{{root}}assets/site.js" defer></script>
 </body>
 </html>

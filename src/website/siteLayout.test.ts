@@ -11,6 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { JSDOM } from 'jsdom';
 
 const pages = [
   'index.html',
@@ -52,7 +53,13 @@ beforeEach(() => {
   mkdirSync(join(fixture, 'docs/demo'));
   writeFileSync(join(fixture, 'docs/demo/index.html'), `<!doctype html><body>${body}</body>`);
   mkdirSync(join(fixture, 'docs/assets'));
-  for (const asset of ['assets/site.css', 'assets/theme-init.js', 'assets/theme-toggle.css', 'legal/style.css']) {
+  for (const asset of [
+    'assets/site.css',
+    'assets/site.js',
+    'assets/theme-init.js',
+    'assets/theme-toggle.css',
+    'legal/style.css',
+  ]) {
     writeFileSync(join(fixture, 'docs', asset), 'abc');
   }
 });
@@ -69,10 +76,7 @@ function read(page: string) {
 it('propagates shared template and package-version changes to every page without changing content', () => {
   build();
   const template = join(fixture, 'scripts/site-templates/header.html');
-  writeFileSync(
-    template,
-    readFileSync(template, 'utf8').replace('Job Buddy', 'Shared header'),
-  );
+  writeFileSync(template, readFileSync(template, 'utf8').replace('Job Buddy', 'Shared header'));
   writeFileSync(join(fixture, 'package.json'), JSON.stringify({ version: '9.8.8' }));
   build();
   for (const page of pages) {
@@ -132,6 +136,28 @@ it('detects stale and missing HTML and rebuilds it from legal Markdown', () => {
   expect(read(privacyPage)).toContain('<p>A <strong>Markdown</strong> notice.</p>');
   expect(read('legal/disclaimer/index.html')).toContain('<a href="../privacy/">privacy policy</a>');
   expect(build('--check')).toContain('is current');
+});
+
+it('builds privacy contents with unique, reachable targets from Markdown headings', () => {
+  const source = join(fixture, legalSource);
+  writeFileSync(
+    source,
+    readFileSync(source, 'utf8') +
+      '\n## Data & **controls**\n\nFirst section.\n\n## Data & controls\n\nSecond section.\n' +
+      '\n```md\n## This is code, not a section\n```\n',
+  );
+  build();
+  const document = new JSDOM(read(privacyPage)).window.document;
+  const headings = [...document.querySelectorAll('h2')];
+  expect(headings.map((heading) => heading.id)).toEqual(['data-controls', 'data-controls-2']);
+  for (const selector of ['.chapter-nav nav', '.mobile-contents nav']) {
+    const links = [...document.querySelectorAll(`${selector} a`)];
+    expect(links.map((link) => link.textContent)).toEqual(['Data & controls', 'Data & controls']);
+    expect(links.map((link) => document.querySelector(link.getAttribute('href')!))).toEqual(
+      headings,
+    );
+  }
+  expect(read('legal/disclaimer/index.html')).not.toContain('class="chapter-nav"');
 });
 
 it.each(['missing', 'duplicate', 'reversed'])(

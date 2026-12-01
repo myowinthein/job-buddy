@@ -21,6 +21,7 @@ const pages = [
     current: 'privacy',
     legal: {
       source: 'legal/privacy-policy.md',
+      contents: true,
       description:
         'Learn how Job Buddy stores profile data and handles Gemini requests, Google Drive backups and website preferences.',
     },
@@ -72,6 +73,33 @@ async function renderLegalPage(page) {
   if (!Number.isFinite(date.getTime()) || !date.toISOString().startsWith(updated + 'T'))
     throw new Error(`Invalid update date in ${source}`);
 
+  const tokens = markdown.parse(document.slice(start[0].length), {});
+  const sections = [];
+  const ids = new Set();
+  if (page.legal.contents) {
+    tokens.forEach((token, index) => {
+      if (token.type !== 'heading_open' || token.tag !== 'h2') return;
+      const label = (tokens[index + 1].children ?? [])
+        .map((child) => (child.type === 'softbreak' ? ' ' : child.content))
+        .join('');
+      const base =
+        label
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, '-')
+          .replace(/^-|-$/g, '') || 'section';
+      let id = base;
+      for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`;
+      ids.add(id);
+      token.attrSet('id', id);
+      token.attrSet('tabindex', '-1');
+      sections.push({ id, label });
+    });
+  }
+  const hasContents = sections.length > 1;
+  const links = sections
+    .map(({ id, label }) => `<a href="#${id}">${markdown.utils.escapeHtml(label)}</a>`)
+    .join('\n');
+
   return render(legalTemplate, {
     source,
     root: page.root,
@@ -81,7 +109,14 @@ async function renderLegalPage(page) {
     heading: markdown.render(`# ${title}`).trimEnd(),
     date: legalDate.format(date),
     updated,
-    body: markdown.render(document.slice(start[0].length)).trimEnd(),
+    contentsClass: hasContents ? ' has-contents' : '',
+    contents: hasContents
+      ? `<aside class="chapter-nav" aria-label="On this page"><p>On this page</p><nav aria-label="Privacy sections">${links}</nav></aside>`
+      : '',
+    mobileContents: hasContents
+      ? `<details class="mobile-contents"><summary>On this page</summary><nav aria-label="Privacy sections">${links}</nav></details>`
+      : '',
+    body: markdown.renderer.render(tokens, markdown.options, {}).trimEnd(),
   });
 }
 
