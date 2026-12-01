@@ -138,8 +138,11 @@ it('detects stale and missing HTML and rebuilds it from legal Markdown', () => {
   expect(build('--check')).toContain('is current');
 });
 
-it('builds privacy contents with unique, reachable targets from Markdown headings', () => {
-  const source = join(fixture, legalSource);
+it.each([
+  [legalSource, privacyPage],
+  ['legal/disclaimer.md', 'legal/disclaimer/index.html'],
+])('builds contents with unique, reachable targets from %s', (sourcePath, pagePath) => {
+  const source = join(fixture, sourcePath);
   writeFileSync(
     source,
     readFileSync(source, 'utf8') +
@@ -147,7 +150,7 @@ it('builds privacy contents with unique, reachable targets from Markdown heading
       '\n```md\n## This is code, not a section\n```\n',
   );
   build();
-  const document = new JSDOM(read(privacyPage)).window.document;
+  const document = new JSDOM(read(pagePath)).window.document;
   const headings = [...document.querySelectorAll('h2')];
   expect(headings.map((heading) => heading.id)).toEqual(['data-controls', 'data-controls-2']);
   for (const selector of ['.chapter-nav nav', '.mobile-contents nav']) {
@@ -157,7 +160,6 @@ it('builds privacy contents with unique, reachable targets from Markdown heading
       headings,
     );
   }
-  expect(read('legal/disclaimer/index.html')).not.toContain('class="chapter-nav"');
 });
 
 it.each(['missing', 'duplicate', 'reversed'])(
