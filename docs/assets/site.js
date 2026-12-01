@@ -193,10 +193,19 @@ function updateChapter() {
   if (scrollY > 0 && Math.ceil(scrollY + innerHeight) >= root.scrollHeight)
     active = chapters.at(-1);
   const nextLink = links.find((link) => active && link.hash === '#' + active.id);
-  if (nextLink === activeChapterLink) return;
-  activeChapterLink?.removeAttribute('aria-current');
-  nextLink?.setAttribute('aria-current', 'location');
-  activeChapterLink = nextLink;
+  if (nextLink !== activeChapterLink) {
+    activeChapterLink?.removeAttribute('aria-current');
+    nextLink?.setAttribute('aria-current', 'location');
+    activeChapterLink = nextLink;
+  }
+  // Legal menus scroll internally; revealing a section must not move the page.
+  const menu = document.body.matches('.legal-page') && chapterNavigation.querySelector('nav');
+  if (menu && nextLink && menu.scrollHeight > menu.clientHeight) {
+    const bounds = menu.getBoundingClientRect();
+    const item = nextLink.getBoundingClientRect();
+    if (item.top < bounds.top) menu.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) menu.scrollTop += item.bottom - bounds.bottom;
+  }
 }
 function scheduleChapter() {
   if (!navigationFrame) navigationFrame = requestAnimationFrame(updateChapter);
@@ -206,7 +215,8 @@ window.addEventListener('resize', scheduleChapter);
 document.addEventListener('load', scheduleChapter, true);
 updateChapter();
 document.querySelectorAll('.mobile-contents a').forEach((link) => {
-  link.addEventListener('click', () => {
+  link.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = document.getElementById(link.hash.slice(1));
     if (target?.hasAttribute('tabindex')) target.focus({ preventScroll: true });
     link.closest('details').open = false;
