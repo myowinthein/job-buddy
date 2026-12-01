@@ -454,7 +454,7 @@ export function FillLogPage({ tabId }: { tabId: number | null }) {
                     chipCls,
                     tones[tone],
                     color === id
-                      ? 'ring-2 ring-blue-500 ring-offset-2 dark:ring-blue-400 dark:ring-offset-gray-900'
+                      ? 'ring-2 ring-inset ring-blue-500 dark:ring-blue-400'
                       : 'enabled:hover:brightness-95 dark:enabled:hover:brightness-125',
                   ].join(' ')}
                 >

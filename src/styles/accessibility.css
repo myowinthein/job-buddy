@@ -68,9 +68,22 @@ html.dark {
 }
 
 @layer components {
-  :where(button, a, [role="button"]):where([class~="border"], [class~="border-2"]):focus-visible {
-    outline-offset: 0;
+  /* Draw over the existing border without changing the control's dimensions. */
+  :where(button, a, summary, [role="button"]):where([class~="border"]):focus-visible {
+    outline-offset: -1px;
   }
+  :where(button, a, summary, [role="button"]):where([class~="border-2"]):focus-visible {
+    outline-offset: -2px;
+  }
+  :where(input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline-offset: -1px;
+  }
+}
+
+/* Override resting border utilities only while a blue field ring is active. */
+:where(input, select, textarea, [aria-haspopup="listbox"]):where([class~="focus:ring-blue-500"]):focus {
+  @apply ring-inset;
+  border-color: var(--color-blue-500);
 }
 
 .text-action {
