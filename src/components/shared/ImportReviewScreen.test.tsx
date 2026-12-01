@@ -137,11 +137,19 @@ describe('ImportReviewScreen — section grouping and empty state', () => {
     expect(screen.getByText('No changes to review.')).toBeTruthy();
   });
 
-  it('shows New/Conflicts counts in the header badge', () => {
+  it('keeps section new/changed counts separate from the current selection', () => {
     renderScreen([newField('a', 'A'), newField('b', 'B'), conflictField('c')]);
     expect(screen.getByText('0 of 3 selected')).toBeTruthy();
     expect(screen.getAllByText('New')).toHaveLength(2);
     expect(screen.getByText('Changed')).toBeTruthy();
+    const section = screen.getByRole('button', { name: 'Personal' });
+    expect(within(section).getByText('2 new')).toBeTruthy();
+    expect(within(section).getByText('1 changed')).toBeTruthy();
+    expect(within(section).getByText('0 selected')).toBeTruthy();
+    fireEvent.click(screen.getByText('Select All'));
+    expect(within(section).getByText('3 selected')).toBeTruthy();
+    expect(within(section).getByText('2 new')).toBeTruthy();
+    expect(within(section).getByText('1 changed')).toBeTruthy();
   });
 });
 
@@ -287,6 +295,9 @@ it.each(['Review Resume', 'Review Profile', 'Review Drive Backup'])(
       expect(screen.getByText('New').className).toContain('text-green-700');
       expect(screen.getByText('Changed').className).toContain('text-amber-700');
       expect(screen.getByText('2 of 2 selected')).toBeTruthy();
+      const section = screen.getByRole('button', { name: current.languages ? 'Languages' : 'Links' });
+      expect(within(section).getByText('1 new')).toBeTruthy();
+      expect(within(section).getByText('1 changed')).toBeTruthy();
       view.unmount();
     }
   },

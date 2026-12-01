@@ -159,9 +159,15 @@ export default function ImportReviewScreen({
         {sections.map((section, index) => {
           const fields = grouped.get(section)!;
           const expanded = expandedSection === section;
-          const total = fields.reduce((sum, c) => sum + reviewCounts(c).total, 0);
-          const selected = fields.reduce((sum, c) => sum + reviewCounts(c).selected, 0);
-          const cleared = fields.reduce((sum, c) => sum + reviewCounts(c).cleared, 0);
+          const counts = fields.reduce((sum, change) => {
+            const count = reviewCounts(change);
+            return {
+              new: sum.new + count.new,
+              changed: sum.changed + count.changed,
+              selected: sum.selected + count.selected,
+              cleared: sum.cleared + count.cleared,
+            };
+          }, { new: 0, changed: 0, selected: 0, cleared: 0 });
           const headingId = `${sectionId}-heading-${index}`;
           const panelId = `${sectionId}-panel-${index}`;
           return (
@@ -187,15 +193,21 @@ export default function ImportReviewScreen({
                     </span>
                     <span
                       id={`${headingId}-count`}
-                      className="text-xs text-gray-500 dark:text-gray-400"
+                      className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400"
                     >
                       {replacement ? (
                         <>
-                          {selected} selected · {cleared} cleared
+                          {counts.selected} selected · {counts.cleared} cleared
                         </>
                       ) : (
                         <>
-                          {total} {total === 1 ? 'update' : 'updates'} · {selected} selected
+                          {counts.new > 0 && (
+                            <span className="text-green-700 dark:text-green-400">{counts.new} new</span>
+                          )}
+                          {counts.changed > 0 && (
+                            <span className="text-amber-700 dark:text-amber-400">{counts.changed} changed</span>
+                          )}
+                          <span>{counts.selected} selected</span>
                         </>
                       )}
                     </span>

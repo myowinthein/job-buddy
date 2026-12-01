@@ -517,7 +517,7 @@ function App() {
             <legend className="sr-only">Choose how to fill existing answers</legend>
             <p className="text-sm font-semibold">This form already has some answers.</p>
             <div className="mt-3 space-y-1">
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg py-2">
+              <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition-colors ${fillMode === 'merge' ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                 <input
                   type="radio"
                   name="fillMode"
@@ -534,7 +534,7 @@ function App() {
                   </span>
                 </span>
               </label>
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg py-2">
+              <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition-colors ${fillMode === 'overwrite' ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                 <input
                   type="radio"
                   name="fillMode"
