@@ -66,7 +66,15 @@
 .legal-navigation a {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
+  text-decoration: none;
+}
+
+.legal-navigation .link-label {
+  text-decoration: underline;
+  text-decoration-thickness: inherit;
+  text-underline-offset: inherit;
 }
 
 .legal-page h1 {
