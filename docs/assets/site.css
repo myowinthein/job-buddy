@@ -176,21 +176,32 @@ button:disabled {
 }
 .chapter-nav {
   position: sticky;
-  top: calc(var(--site-header-height, 72px) + 43px);
+  top: calc(var(--site-header-height, 72px) + 24px);
   align-self: start;
-  max-height: calc(100dvh - var(--site-header-height, 72px) - 68px);
-  overflow-y: auto;
-  margin-top: 66px;
+  max-height: calc(100dvh - var(--site-header-height, 72px) - 48px);
+  display: flex;
+  flex-direction: column;
+  margin-top: 68px;
   font-size: 13px;
 }
 .chapter-nav p {
+  flex-shrink: 0;
   color: var(--muted);
   margin: 0 0 16px;
 }
+.chapter-nav nav {
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+}
 .chapter-nav a {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
-  padding: 6px 0 6px 14px;
+  padding: 8px 12px;
   color: var(--muted);
   border-left: 2px solid var(--line);
   line-height: 1.6;
@@ -198,6 +209,8 @@ button:disabled {
 .chapter-nav a[aria-current='location'],
 .chapter-nav a:is(:hover, :focus-visible) {
   color: var(--link);
+}
+.chapter-nav a[aria-current='location'] {
   border-color: var(--brand);
 }
 .chapter-nav a:focus-visible {
@@ -656,20 +669,23 @@ pre code {
   }
   .mobile-contents {
     display: block;
-    border-bottom: 1px solid var(--line);
-    padding: 14px 0;
+    margin-block: 24px;
+    border-block: 1px solid var(--line);
+    padding-block: 4px;
   }
   .mobile-contents summary {
     font-size: 14px;
     cursor: pointer;
+    min-height: 44px;
+    padding-block: 10px;
   }
   .mobile-contents nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    padding: 12px 0 0;
+    display: grid;
+    gap: 8px;
+    padding: 12px 3px 3px;
     font-size: 14px;
   }
+  .mobile-contents a { display: flex; align-items: center; min-height: 44px; }
   .site-footer {
     flex-direction: column;
     align-items: stretch;

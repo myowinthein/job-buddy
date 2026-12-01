@@ -198,8 +198,8 @@ function updateChapter() {
     nextLink?.setAttribute('aria-current', 'location');
     activeChapterLink = nextLink;
   }
-  // Legal menus scroll internally; revealing a section must not move the page.
-  const menu = document.body.matches('.legal-page') && chapterNavigation.querySelector('nav');
+  // Reveal the current item inside the menu without scrolling the document.
+  const menu = chapterNavigation.querySelector('nav');
   if (menu && nextLink && menu.scrollHeight > menu.clientHeight) {
     const bounds = menu.getBoundingClientRect();
     const item = nextLink.getBoundingClientRect();
