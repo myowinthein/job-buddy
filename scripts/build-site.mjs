@@ -1,7 +1,8 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import MarkdownIt from 'markdown-it';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
@@ -12,13 +13,31 @@ const { version } = JSON.parse(await readFile(resolve(root, 'package.json'), 'ut
 if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) throw new Error('Invalid website version');
 
 const pages = [
-  { path: 'index.html', root: './', current: 'walkthrough', versionAssets: true },
-  { path: 'developers/index.html', root: '../', current: 'developers', versionAssets: true },
-  { path: 'legal/privacy/index.html', root: '../../', current: 'privacy' },
-  { path: 'legal/disclaimer/index.html', root: '../../', current: 'disclaimer' },
+  { path: 'index.html', root: './', current: 'walkthrough' },
+  { path: 'developers/index.html', root: '../', current: 'developers' },
+  {
+    path: 'legal/privacy/index.html',
+    root: '../../',
+    current: 'privacy',
+    legal: {
+      source: 'legal/privacy-policy.md',
+      description:
+        'Learn how Job Buddy stores profile data and handles Gemini requests, Google Drive backups and website preferences.',
+    },
+  },
+  {
+    path: 'legal/disclaimer/index.html',
+    root: '../../',
+    current: 'disclaimer',
+    legal: {
+      source: 'legal/disclaimer.md',
+      description:
+        "Review Job Buddy's autofill and AI limitations before submitting a job application.",
+    },
+  },
   // The error page's base element resolves these URLs from any missing path.
-  { path: '404.html', root: './', versionAssets: true },
-  { path: 'demo/index.html', versionAssets: true, standalone: true },
+  { path: '404.html', root: './' },
+  { path: 'demo/index.html', standalone: true },
 ];
 const templates = Object.fromEntries(
   await Promise.all(
@@ -28,11 +47,41 @@ const templates = Object.fromEntries(
     ]),
   ),
 );
+const legalTemplate = await readFile(resolve(root, 'scripts/site-templates/legal.html'), 'utf8');
+const markdown = new MarkdownIt();
+const legalDate = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
 function render(template, data) {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!Object.hasOwn(data, key)) throw new Error(`Unknown website template value: ${key}`);
     return data[key];
+  });
+}
+
+async function renderLegalPage(page) {
+  const { source, description } = page.legal;
+  const document = await readFile(resolve(root, source), 'utf8');
+  const start =
+    /^---\r?\nlast_updated: (\d{4}-\d{2}-\d{2})\r?\n---\r?\n\r?\n# ([^\r\n]+)\r?\n/.exec(document);
+  if (!start) throw new Error(`Expected an update date and title in ${source}`);
+  const [, updated, title] = start;
+  const date = new Date(`${updated}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || !date.toISOString().startsWith(updated + 'T'))
+    throw new Error(`Invalid update date in ${source}`);
+
+  return render(legalTemplate, {
+    source,
+    root: page.root,
+    title: markdown.utils.escapeHtml(title),
+    description: markdown.utils.escapeHtml(description),
+    url: `https://myowinthein.github.io/job-buddy/${page.path.replace(/index\.html$/, '')}`,
+    heading: markdown.render(`# ${title}`).trimEnd(),
+    date: legalDate.format(date),
+    updated,
+    body: markdown.render(document.slice(start[0].length)).trimEnd(),
   });
 }
 
@@ -82,12 +131,15 @@ async function versionAssets(html, page) {
 const output = await Promise.all(
   pages.map(async (page) => {
     const path = resolve(root, 'docs', page.path);
-    const before = await readFile(path, 'utf8');
-    let after = before;
+    const before = await readFile(path, 'utf8').catch((error) => {
+      if (page.legal && error.code === 'ENOENT') return null;
+      throw error;
+    });
+    let after = page.legal ? await renderLegalPage(page) : before;
     if (
       !page.standalone &&
-      before.indexOf('    <!-- site:footer:start -->') <
-        before.indexOf('    <!-- site:header:end -->')
+      after.indexOf('    <!-- site:footer:start -->') <
+        after.indexOf('    <!-- site:header:end -->')
     )
       throw new Error(`Overlapping or misordered website regions in docs/${page.path}`);
     const data = {
@@ -110,7 +162,7 @@ const output = await Promise.all(
       if (to < from) throw new Error(`Reversed ${name} region in docs/${page.path}`);
       after = after.slice(0, from) + '\n' + render(template, data) + '\n' + after.slice(to);
     }
-    if (page.versionAssets) after = await versionAssets(after, page.path);
+    after = await versionAssets(after, page.path);
     return { path, before, after, name: `docs/${page.path}` };
   }),
 );
@@ -119,14 +171,15 @@ const changed = output.filter(({ before, after }) => before !== after);
 if (check) {
   if (changed.length) {
     console.error(
-      'Website layout or asset versions are out of date. Run pnpm build:site:\n' +
+      'Website output is out of date. Run pnpm build:site:\n' +
         changed.map(({ name }) => name).join('\n'),
     );
     process.exitCode = 1;
   } else console.log(`Website build is current (${pages.length} pages, v${version}).`);
 } else {
-  for (const { path, after } of changed) await writeFile(path, after);
-  console.log(
-    `Updated website layout and asset versions in ${changed.length} pages (v${version}).`,
-  );
+  for (const { path, before, after } of changed) {
+    if (before === null) await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, after);
+  }
+  console.log(`Updated website output in ${changed.length} pages (v${version}).`);
 }

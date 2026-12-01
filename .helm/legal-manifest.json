@@ -2,12 +2,12 @@
   "schema_version": 1,
   "documents": [
     {
-      "file": "docs/legal/privacy/index.html",
+      "file": "legal/privacy-policy.md",
       "generated_at": "2026-11-25",
       "generated_at_commit": "02f26930b6a1f006f28d23f4276799eb4aa5fea8"
     },
     {
-      "file": "docs/legal/disclaimer/index.html",
+      "file": "legal/disclaimer.md",
       "generated_at": "2026-11-07",
       "generated_at_commit": "5724310b45fcd6daf9e531bb35c97ade3b831914"
     }

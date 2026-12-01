@@ -1,4 +1,5 @@
 const root = document.documentElement;
+const siteHeader = document.querySelector('.site-header');
 const backToTop = document.body.matches('.walkthrough, .developer-guide')
   ? document.createElement('button') : null;
 if (backToTop) {
@@ -9,7 +10,7 @@ if (backToTop) {
   backToTop.title = 'Back to top';
   backToTop.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12 6-6 6 6M12 6v12"/></svg>';
   backToTop.addEventListener('click', () => {
-    document.querySelector('.brand')?.focus({ preventScroll: true });
+    siteHeader?.querySelector('.walkthrough-link')?.focus({ preventScroll: true });
     // The shared CSS enables smooth scrolling only without reduced motion.
     window.scrollTo({ top: 0 });
   });
@@ -17,7 +18,6 @@ if (backToTop) {
   document.body.append(backToTop);
   document.body.classList.add('has-back-to-top');
 }
-const siteHeader = document.querySelector('.site-header');
 if (siteHeader) {
   const updateHeaderHeight = () => {
     root.style.setProperty('--site-header-height', `${siteHeader.getBoundingClientRect().height}px`);
