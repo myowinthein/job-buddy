@@ -254,7 +254,8 @@ pnpm dev</code></pre>
           <p class="prose">
             <code>pnpm dev</code> opens a new Chrome window and loads the development extension
             with an amber Job Buddy logo. The localhost address printed in the terminal
-            belongs to WXT’s development server.
+            belongs to WXT’s development server at <code>http://127.0.0.1:5173</code>,
+            separate from the port 3000 used by many Next.js projects.
           </p>
           <div class="detail-list">
             <details>
@@ -269,6 +270,12 @@ pnpm dev</code></pre>
                 <li>Click <strong>Load unpacked</strong> and choose <code>.output/chrome-mv3-dev/</code>.</li>
                 <li>The amber development extension stores data separately from the blue live version.</li>
               </ol>
+              <p>
+                The development Quick Fill button hides when its server is offline. Visible top-level
+                pages share an availability check; retries gradually slow to once every 30 seconds while
+                offline, and hidden pages pause their checks. After updating an older development build,
+                reload the unpacked extension and refresh existing tabs so they use the new server address.
+              </p>
             </details>
             <details>
               <summary>When should I reload the extension or refresh a form?</summary>

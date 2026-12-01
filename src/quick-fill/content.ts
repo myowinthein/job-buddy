@@ -246,7 +246,7 @@ export function installQuickFill(): void {
     }
   };
   chrome.storage.onChanged.addListener(storage);
-  if (import.meta.env.DEV)
+  if (import.meta.env.DEV && main)
     stopServerWatch = watchDevelopmentServer((available) => {
       serverAvailable = available;
       paint();

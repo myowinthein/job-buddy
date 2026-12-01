@@ -5,10 +5,11 @@ import { transformWxtBackground } from './src/devtools/wxtBackgroundTransform';
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   // Use one loopback address for Chrome and the dev server. Resolving localhost
-  // to IPv6 alone can leave Chrome's IPv4 connection refused.
+  // to IPv6 alone can leave Chrome's IPv4 connection refused. Keep this separate
+  // from Next.js projects that use port 3000.
   dev: {
     reloadCommand: false,
-    server: { host: '127.0.0.1', origin: 'http://127.0.0.1', port: 3000, strictPort: true },
+    server: { host: '127.0.0.1', origin: 'http://127.0.0.1', port: 5173, strictPort: true },
   },
   vite: ({ mode }) => ({
     plugins: [
