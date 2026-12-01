@@ -927,191 +927,183 @@ export function SettingsSection({ onImportComplete, onResetComplete }: Props) {
 
       <GeminiSettings key={aiResetVersion} resetInProgress={resetting} />
 
-      {/* ── Backups ───────────────────────────────────────────────────────────── */}
-      <section aria-labelledby="settings-backups" className="mb-8 pb-8 border-b border-gray-200 dark:border-gray-700">
-        <h3 id="settings-backups" className="text-base font-semibold text-gray-800 dark:text-gray-200 mb-4">
-          Backups
+      {/* ── Export ────────────────────────────────────────────────────────────── */}
+      <section className="mb-8 pb-8 border-b border-gray-200 dark:border-gray-700">
+        <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200 mb-1">
+          Export Profile
         </h3>
-        <div className="space-y-6">
-          {/* ── Export ────────────────────────────────────────────────────────────── */}
-          <section>
-            <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">
-              Export Profile
-            </h4>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-              Back up your profile as JSON or transfer it to another browser or device.
-            </p>
-            <button
-              type="button"
-              onClick={handleExport}
-              disabled={exporting}
-              aria-busy={exporting}
-              className={`${btnPrimaryCls} inline-flex items-center justify-center gap-2`}
-            >
-              {exporting && (
-                <LoaderCircle aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
-              )}
-              Download File
-            </button>
-          </section>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          Back up your profile as JSON or transfer it to another browser or device.
+        </p>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={exporting}
+          aria-busy={exporting}
+          className={`${btnPrimaryCls} inline-flex items-center justify-center gap-2`}
+        >
+          {exporting && (
+            <LoaderCircle aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
+          )}
+          Download File
+        </button>
+      </section>
 
-          {/* ── Import ────────────────────────────────────────────────────────────── */}
-          <section>
-            <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">
-              Import Profile
-            </h4>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-              Restore a previously exported Job Buddy profile from a JSON file.
-            </p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <button
-              type="button"
-              ref={importButtonRef}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={importing}
-              className={btnSecondaryCls}
-            >
-              {importing ? 'Importing…' : 'Choose File'}
-            </button>
-          </section>
+      {/* ── Import ────────────────────────────────────────────────────────────── */}
+      <section className="mb-8 pb-8 border-b border-gray-200 dark:border-gray-700">
+        <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200 mb-1">
+          Import Profile
+        </h3>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          Restore a previously exported Job Buddy profile from a JSON file.
+        </p>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+        <button
+          type="button"
+          ref={importButtonRef}
+          onClick={() => fileInputRef.current?.click()}
+          disabled={importing}
+          className={btnSecondaryCls}
+        >
+          {importing ? 'Importing…' : 'Choose File'}
+        </button>
+      </section>
 
-          {/* ── Cloud Backup ──────────────────────────────────────────────────────── */}
-          <section>
-            <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">
-              Cloud Backup
-            </h4>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-              Automatically back up your profile and learned mappings to Google Drive.
-            </p>
+      {/* ── Cloud Backup ──────────────────────────────────────────────────────── */}
+      <section className="mb-8 pb-8 border-b border-gray-200 dark:border-gray-700">
+        <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200 mb-1">
+          Cloud Backup
+        </h3>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          Automatically back up your profile and learned mappings to Google Drive.
+        </p>
 
-            {!driveState.connected && !driveConnecting && !isDriveConfigured() && (
-              <div className="max-w-md">
-                <Notice tone="neutral">
-                  <p>Google Drive backup is unavailable in this build.</p>
-                </Notice>
-              </div>
+        {!driveState.connected && !driveConnecting && !isDriveConfigured() && (
+          <div className="max-w-md">
+            <Notice tone="neutral">
+              <p>Google Drive backup is unavailable in this build.</p>
+            </Notice>
+          </div>
+        )}
+        {!driveState.connected && isDriveConfigured() && (
+          <div className="space-y-3">
+            {driveConnecting && (
+              <span role="status" className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400">
+                <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none" />
+                {feedback.driveChecking}
+              </span>
             )}
-            {!driveState.connected && isDriveConfigured() && (
-              <div className="space-y-3">
-                {driveConnecting && (
-                  <span role="status" className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400">
-                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none" />
-                    {feedback.driveChecking}
-                  </span>
-                )}
-                <div>
-                  <button type="button" onClick={handleDriveConnect} disabled={driveConnecting} className={btnPrimaryCls}>
-                    {driveButtonLabel}
-                  </button>
-                </div>
-              </div>
-            )}
-            {driveState.connected && (
-              <div className="space-y-2">
-                <div className="space-y-3">
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <p className="text-sm font-medium text-gray-800 dark:text-gray-200 break-all">
-                        {driveState.accountEmail || 'Google Drive'}
-                      </p>
+            <div>
+              <button type="button" onClick={handleDriveConnect} disabled={driveConnecting} className={btnPrimaryCls}>
+                {driveButtonLabel}
+              </button>
+            </div>
+          </div>
+        )}
+        {driveState.connected && (
+          <div className="space-y-2">
+            <div className="space-y-3">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200 break-all">
+                    {driveState.accountEmail || 'Google Drive'}
+                  </p>
+                  <span
+                    role="status"
+                    className={`inline-flex items-center gap-1.5 text-xs ${driveBackupBusy || driveConnecting ? 'text-blue-600 dark:text-blue-400' : driveState.error || driveState.reviewRequired || driveState.pendingSync ? 'text-amber-700 dark:text-amber-400' : 'text-green-700 dark:text-green-400'}`}
+                  >
+                    {driveBackupBusy || driveConnecting ? (
                       <span
-                        role="status"
-                        className={`inline-flex items-center gap-1.5 text-xs ${driveBackupBusy || driveConnecting ? 'text-blue-600 dark:text-blue-400' : driveState.error || driveState.reviewRequired || driveState.pendingSync ? 'text-amber-700 dark:text-amber-400' : 'text-green-700 dark:text-green-400'}`}
-                      >
-                        {driveBackupBusy || driveConnecting ? (
-                          <span
-                            aria-hidden="true"
-                            className="h-3 w-3 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none"
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-current"
-                          />
-                        )}
-                        {driveBackupBusy
-                          ? 'Backing up…'
-                          : driveConnecting
-                            ? feedback.driveChecking
-                            : driveState.error === 'token_expired'
-                              ? feedback.driveSignInNeeded
-                              : driveState.error === 'sync_error'
+                        aria-hidden="true"
+                        className="h-3 w-3 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-current"
+                      />
+                    )}
+                    {driveBackupBusy
+                      ? 'Backing up…'
+                      : driveConnecting
+                        ? feedback.driveChecking
+                        : driveState.error === 'token_expired'
+                          ? feedback.driveSignInNeeded
+                          : driveState.error === 'sync_error'
+                            ? 'Backup pending'
+                            : driveState.error || driveState.reviewRequired
+                              ? 'Backup paused'
+                              : driveState.pendingSync
                                 ? 'Backup pending'
-                                : driveState.error || driveState.reviewRequired
-                                  ? 'Backup paused'
-                                  : driveState.pendingSync
-                                    ? 'Backup pending'
-                                    : 'Connected'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {driveState.lastSynced && Number.isFinite(Date.parse(driveState.lastSynced))
-                        ? `Last backed up: ${fmtDriveTimestamp(driveState.lastSynced)}`
-                        : 'No backup yet'}
-                    </p>
-                  </div>
-                  {driveState.error && !driveBackupBusy && !driveConnecting && (
-                    <div className="max-w-md">
-                      <Notice
-                        tone={['storage_full', 'invalid_backup', 'delete_failed'].includes(driveState.error) ? 'error' : 'review'}
-                      >
-                        <p>
-                          {driveState.error === 'storage_full' ? (
-                            <>
-                              {driveStorageFullNotice.beforeLink}
-                              <a
-                                href={driveStorageFullNotice.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-blue-600 underline underline-offset-2 hover:decoration-2 focus-visible:decoration-2 dark:text-blue-400"
-                              >
-                                {driveStorageFullNotice.linkText}
-                                <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
-                              </a>
-                              {driveStorageFullNotice.afterLink}
-                            </>
-                          ) : driveState.error === 'token_expired' ? (
-                            feedback.driveSessionExpired
-                          ) : driveFailureText(driveState.error)}
-                        </p>
-                      </Notice>
-                    </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={
-                        driveState.error === 'token_expired'
-                          ? handleDriveConnect
-                          : driveState.reviewRequired
-                            ? handleDriveCheck
-                            : handleDriveSyncNow
-                      }
-                      disabled={driveConnecting || driveBackupBusy || driveDisconnectBusy || driveRestoreBusy}
-                      className={btnPrimaryCls}
-                    >
-                      {driveButtonLabel}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDriveDisconnectDialog(true)}
-                      disabled={driveConnecting || driveBackupBusy || driveDisconnectBusy || driveRestoreBusy}
-                      className={btnSecondaryCls}
-                    >
-                      Disconnect
-                    </button>
-                  </div>
+                                : 'Connected'}
+                  </span>
                 </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {driveState.lastSynced && Number.isFinite(Date.parse(driveState.lastSynced))
+                    ? `Last backed up: ${fmtDriveTimestamp(driveState.lastSynced)}`
+                    : 'No backup yet'}
+                </p>
               </div>
-            )}
-          </section>
-        </div>
+              {driveState.error && !driveBackupBusy && !driveConnecting && (
+                <div className="max-w-md">
+                  <Notice
+                    tone={['storage_full', 'invalid_backup', 'delete_failed'].includes(driveState.error) ? 'error' : 'review'}
+                  >
+                    <p>
+                      {driveState.error === 'storage_full' ? (
+                        <>
+                          {driveStorageFullNotice.beforeLink}
+                          <a
+                            href={driveStorageFullNotice.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-blue-600 underline underline-offset-2 hover:decoration-2 focus-visible:decoration-2 dark:text-blue-400"
+                          >
+                            {driveStorageFullNotice.linkText}
+                            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+                          </a>
+                          {driveStorageFullNotice.afterLink}
+                        </>
+                      ) : driveState.error === 'token_expired' ? (
+                        feedback.driveSessionExpired
+                      ) : driveFailureText(driveState.error)}
+                    </p>
+                  </Notice>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={
+                    driveState.error === 'token_expired'
+                      ? handleDriveConnect
+                      : driveState.reviewRequired
+                        ? handleDriveCheck
+                        : handleDriveSyncNow
+                  }
+                  disabled={driveConnecting || driveBackupBusy || driveDisconnectBusy || driveRestoreBusy}
+                  className={btnPrimaryCls}
+                >
+                  {driveButtonLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDriveDisconnectDialog(true)}
+                  disabled={driveConnecting || driveBackupBusy || driveDisconnectBusy || driveRestoreBusy}
+                  className={btnSecondaryCls}
+                >
+                  Disconnect
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ── Reset All Data ───────────────────────────────────────────────────── */}
