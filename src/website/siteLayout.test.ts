@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -11,7 +12,6 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { JSDOM } from 'jsdom';
 
 const pages = [
   'index.html',
@@ -150,7 +150,7 @@ it.each([
       '\n```md\n## This is code, not a section\n```\n',
   );
   build();
-  const document = new JSDOM(read(pagePath)).window.document;
+  const document = new DOMParser().parseFromString(read(pagePath), 'text/html');
   const headings = [...document.querySelectorAll('h2')];
   expect(headings.map((heading) => heading.id)).toEqual(['data-controls', 'data-controls-2']);
   for (const selector of ['.chapter-nav nav', '.mobile-contents nav']) {
