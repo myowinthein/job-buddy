@@ -674,12 +674,6 @@ pnpm lint:fix</code></pre>
             code, builds the extension, uploads a Chrome Web Store draft and creates a GitHub release.
           </p>
           <p class="prose">
-            To verify the release build, open GitHub Actions, select <strong>Release</strong>,
-            and choose <strong>Run workflow</strong> on <code>main</code>. This runs the checks
-            and saves the verified ZIP as a downloadable artifact for seven days. Store uploads
-            and GitHub release creation run only for version tags.
-          </p>
-          <p class="prose">
             Set <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> as a configuration variable in the
             repository’s GitHub <code>production</code> environment. It supplies the public
             Drive client ID when building the extension. Add the upload credentials below as
