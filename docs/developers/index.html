@@ -413,8 +413,25 @@ pnpm dev</code></pre>
                 </li>
                 <li>
                   <strong>Prepare for public use</strong>
-                  <p>Follow the <a href="#production-drive" data-open-details>production Drive setup</a>
-                    to configure the published extension and GitHub release builds.</p>
+                  <ul>
+                    <li>
+                      Create a <strong>Web application</strong> client with
+                      <code>https://&lt;PUBLISHED_EXTENSION_ID&gt;.chromiumapp.org/</code>
+                      as its authorized redirect URI.
+                    </li>
+                    <li>
+                      Under <strong>Audience</strong>, select <strong>Publish app</strong> and
+                      confirm the status is <strong>In production</strong>. Complete any checks
+                      requested in <strong>Verification Center</strong>.
+                    </li>
+                    <li>
+                      In the GitHub repository, open <strong>Settings → Environments → production</strong>.
+                      Under <strong>Environment variables</strong>, choose <strong>Add variable</strong>.
+                      Set the name to <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> and the value to the
+                      production client’s <strong>Client ID</strong>.
+                    </li>
+                  </ul>
+                  <p>The release workflow and <code>pnpm zip:release</code> both use this variable.</p>
                 </li>
               </ol>
             </details>
@@ -668,7 +685,7 @@ pnpm lint:fix</code></pre>
                 <tr>
                   <td><code>VITE_GOOGLE_DRIVE_CLIENT_ID</code></td>
                   <td>Variable</td>
-                  <td><a href="#production-drive" data-open-details>Set up Google Drive OAuth</a></td>
+                  <td><a href="#drive-oauth" data-open-details>Set up Google Drive OAuth</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_EXTENSION_ID</code></td>
@@ -701,30 +718,6 @@ pnpm lint:fix</code></pre>
             upload tool can automate it.
           </p>
           <div class="detail-list">
-            <details id="production-drive">
-              <summary>How do I configure the production Drive client ID?</summary>
-              <ol>
-                <li>
-                  In Google Auth Platform, use the project from the
-                  <a href="#drive-oauth" data-open-details>Drive OAuth setup</a>.
-                  Create a <strong>Web application</strong> client with
-                  <code>https://&lt;PUBLISHED_EXTENSION_ID&gt;.chromiumapp.org/</code>
-                  as its authorized redirect URI.
-                </li>
-                <li>
-                  Under <strong>Audience</strong>, select <strong>Publish app</strong> and
-                  confirm the status is <strong>In production</strong>. Complete any checks
-                  requested in <strong>Verification Center</strong>.
-                </li>
-                <li>
-                  In the GitHub repository, open <strong>Settings → Environments → production</strong>.
-                  Under <strong>Environment variables</strong>, choose <strong>Add variable</strong>.
-                  Set the name to <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> and the value to the
-                  production client’s <strong>Client ID</strong>.
-                </li>
-              </ol>
-              <p>The release workflow and <code>pnpm zip:release</code> both use this variable.</p>
-            </details>
             <details id="store-upload-credentials">
               <summary>How do I configure Chrome Web Store uploads?</summary>
               <ol>
