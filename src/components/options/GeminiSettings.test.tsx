@@ -166,8 +166,9 @@ describe('Gemini explicit key setup', () => {
   });
   it('validates empty input locally and links the error to the input', async () => {
     renderSettings();
-    await screen.findByRole('button', { name: 'Save Key' });
-    fireEvent.click(screen.getByText('Save Key'));
+    const saveButton = await screen.findByRole('button', { name: 'Save Key' }) as HTMLButtonElement;
+    await waitFor(() => expect(saveButton.disabled).toBe(false));
+    fireEvent.click(saveButton);
     expect(await screen.findByText('Enter your Gemini API key.')).toBeTruthy();
     expect(screen.getByLabelText('Gemini API Key').getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByLabelText('Gemini API Key').getAttribute('aria-describedby')).toContain(
