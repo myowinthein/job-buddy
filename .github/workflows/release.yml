@@ -43,27 +43,42 @@ jobs:
       - name: Test
         run: pnpm test:run
 
-      - name: Write production env file
-        run: printf '%s' "${{ secrets.ENV_PRODUCTION }}" > .env.production
-
       - name: Build and zip extension
-        run: pnpm zip
-
-      - name: Locate generated zip
-        id: zip
+        env:
+          VITE_GOOGLE_DRIVE_CLIENT_ID: ${{ vars.VITE_GOOGLE_DRIVE_CLIENT_ID }}
         run: |
-          ZIP_PATH=$(ls .output/*-chrome.zip | head -n1)
-          echo "path=$ZIP_PATH" >> "$GITHUB_OUTPUT"
-          echo "name=$(basename "$ZIP_PATH")" >> "$GITHUB_OUTPUT"
+          if [[ ! "$VITE_GOOGLE_DRIVE_CLIENT_ID" =~ ^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$ ]]; then
+            echo "::error::Set VITE_GOOGLE_DRIVE_CLIENT_ID in the GitHub production environment."
+            exit 1
+          fi
+          pnpm zip
+
+      - name: Verify release archive
+        id: zip
+        shell: bash
+        run: |
+          shopt -s nullglob
+          archives=(.output/*-chrome.zip)
+          if (( ${#archives[@]} != 1 )); then
+            echo "::error::Expected exactly one Chrome extension ZIP."
+            exit 1
+          fi
+          zip_path=${archives[0]}
+          entries=$(unzip -Z1 "$zip_path")
+          if grep -Eiq '(^|/)\.env([./]|$)' <<< "$entries"; then
+            echo "::error::The Chrome extension ZIP contains a dotenv file."
+            exit 1
+          fi
+          printf 'path=%s\n' "$zip_path" >> "$GITHUB_OUTPUT"
 
       - name: Upload to Chrome Web Store
-        run: |
-          npx --yes chrome-webstore-upload-cli@3 upload \
-            --source "${{ steps.zip.outputs.path }}" \
-            --extension-id "${{ secrets.CHROME_EXTENSION_ID }}" \
-            --client-id "${{ secrets.CHROME_CLIENT_ID }}" \
-            --client-secret "${{ secrets.CHROME_CLIENT_SECRET }}" \
-            --refresh-token "${{ secrets.CHROME_REFRESH_TOKEN }}"
+        env:
+          RELEASE_ZIP: ${{ steps.zip.outputs.path }}
+          EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+        run: npx --yes chrome-webstore-upload-cli@3 upload --source "$RELEASE_ZIP"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

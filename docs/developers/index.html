@@ -337,7 +337,7 @@ pnpm dev</code></pre>
                     <tr><td><code>.env</code></td><td>All modes and browsers</td></tr>
                     <tr><td><code>.env.local</code></td><td>Local overrides for all modes and browsers</td></tr>
                     <tr><td><code>.env.development</code></td><td><code>pnpm dev</code></td></tr>
-                    <tr><td><code>.env.production</code></td><td><code>pnpm build</code> and <code>pnpm zip</code></td></tr>
+                    <tr><td><code>.env.production</code></td><td>Optional settings for independent production builds</td></tr>
                     <tr><td><code>.env.development.local</code></td><td>Local development overrides</td></tr>
                   </tbody>
                 </table>
@@ -426,8 +426,10 @@ pnpm dev</code></pre>
                       extension’s redirect URI.
                     </li>
                     <li>
-                      Copy <code>.env.example</code> to <code>.env.production</code>
-                      and set <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> to this client’s ID.
+                      Set <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> to this client’s ID as a
+                      configuration variable in the repository’s GitHub <code>production</code>
+                      environment. Both the release workflow and <code>pnpm zip:release</code>
+                      use this value.
                     </li>
                     <li>
                       In <strong>Audience</strong>, click <strong>Publish app</strong> under
@@ -606,6 +608,12 @@ pnpm lint:fix</code></pre>
                     <button class="copy-code" type="button" aria-label="Copy Chrome ZIP command">Copy</button>
                     <pre><code>pnpm zip</code></pre>
                   </div>
+                  <p>To build a ZIP with Job Buddy’s release settings, sign in to GitHub CLI
+                    with repository access and run:</p>
+                  <div class="code-block">
+                    <button class="copy-code" type="button" aria-label="Copy release ZIP command">Copy</button>
+                    <pre><code>pnpm zip:release</code></pre>
+                  </div>
                 </details>
                 <details id="firefox-packaging">
                   <summary>Build or package for Firefox</summary>
@@ -682,7 +690,10 @@ pnpm lint:fix</code></pre>
             code, builds the extension, uploads a Chrome Web Store draft and creates a GitHub release.
           </p>
           <p class="prose">
-            Add these secrets to the repository’s <code>production</code> environment.
+            Set <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> as a configuration variable in the
+            repository’s GitHub <code>production</code> environment. It supplies the public
+            Drive client ID when building the extension. Add the upload credentials below as
+            secrets in the same environment.
           </p>
           <div class="table-scroll">
             <table>
@@ -707,11 +718,6 @@ pnpm lint:fix</code></pre>
                   <td><code>CHROME_REFRESH_TOKEN</code></td>
                   <td>Authorizes uploads using the listing owner’s account</td>
                   <td><a href="#store-upload-credentials" data-open-details>Generate the refresh token</a></td>
-                </tr>
-                <tr>
-                  <td><code>ENV_PRODUCTION</code></td>
-                  <td>Supplies production build settings</td>
-                  <td>The contents of <a href="#configuration"><code>.env.production</code></a>, including the production Drive client ID</td>
                 </tr>
               </tbody>
             </table>

@@ -12,6 +12,7 @@
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
+    "zip:release": "node scripts/zip-release.mjs",
     "zip:firefox": "wxt zip -b firefox",
     "test": "vitest",
     "test:run": "vitest run",
