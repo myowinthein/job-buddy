@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*.*.*'
@@ -10,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    name: Build, publish to Chrome Web Store, create GitHub Release
+    name: Build and verify release
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -71,7 +72,17 @@ jobs:
           fi
           printf 'path=%s\n' "$zip_path" >> "$GITHUB_OUTPUT"
 
+      - name: Save verified test archive
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: job-buddy-release-check
+          path: ${{ steps.zip.outputs.path }}
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload to Chrome Web Store
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           RELEASE_ZIP: ${{ steps.zip.outputs.path }}
           EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
@@ -81,6 +92,7 @@ jobs:
         run: npx --yes chrome-webstore-upload-cli@3 upload --source "$RELEASE_ZIP"
 
       - name: Create GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.zip.outputs.path }}
