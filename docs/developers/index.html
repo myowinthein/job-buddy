@@ -413,23 +413,8 @@ pnpm dev</code></pre>
                 </li>
                 <li>
                   <strong>Prepare for public use</strong>
-                  <ul>
-                    <li>
-                      Create a separate <strong>Web application</strong> client with the published
-                      extension’s redirect URI.
-                    </li>
-                    <li>
-                      Set <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> to this client’s ID as a
-                      configuration variable in the repository’s GitHub <code>production</code>
-                      environment. Both the release workflow and <code>pnpm zip:release</code>
-                      use this value.
-                    </li>
-                    <li>
-                      In <strong>Audience</strong>, click <strong>Publish app</strong> under
-                      <strong>Publishing status</strong>. Confirm it shows <strong>In production</strong>.
-                    </li>
-                    <li>Complete any checks requested in <strong>Verification Center</strong>.</li>
-                  </ul>
+                  <p>Follow the <a href="#production-drive" data-open-details>production Drive setup</a>
+                    to configure the published extension and GitHub release builds.</p>
                 </li>
               </ol>
             </details>
@@ -674,34 +659,36 @@ pnpm lint:fix</code></pre>
             code, builds the extension, uploads a Chrome Web Store draft and creates a GitHub release.
           </p>
           <p class="prose">
-            Set <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> as a configuration variable in the
-            repository’s GitHub <code>production</code> environment. It supplies the public
-            Drive client ID when building the extension. Add the upload credentials below as
-            secrets in the same environment.
+            Add these settings to the repository’s GitHub <code>production</code> environment.
           </p>
           <div class="table-scroll">
             <table>
-              <thead><tr><th>Secret</th><th>Purpose</th><th>Where to get it</th></tr></thead>
+              <thead><tr><th>Setting</th><th>Store as</th><th>Purpose</th></tr></thead>
               <tbody>
                 <tr>
+                  <td><code>VITE_GOOGLE_DRIVE_CLIENT_ID</code></td>
+                  <td>Variable</td>
+                  <td><a href="#production-drive" data-open-details>Set up Google Drive OAuth</a></td>
+                </tr>
+                <tr>
                   <td><code>CHROME_EXTENSION_ID</code></td>
-                  <td>Identifies the store listing to update</td>
-                  <td>The item ID in <a href="https://chrome.google.com/webstore/devconsole" target="_blank" rel="noopener noreferrer">Chrome Web Store Developer <span class="external-link-tail">Dashboard&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a></td>
+                  <td>Secret</td>
+                  <td><a href="#store-upload-credentials" data-open-details>Identify the store listing</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_CLIENT_ID</code></td>
-                  <td>Identifies the OAuth client used for uploads</td>
-                  <td><a href="#store-upload-credentials" data-open-details>Get the publishing client ID</a></td>
+                  <td>Secret</td>
+                  <td><a href="#store-upload-credentials" data-open-details>Identify the publishing client</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_CLIENT_SECRET</code></td>
-                  <td>Authenticates that publishing client</td>
-                  <td><a href="#store-upload-credentials" data-open-details>Get the publishing client secret</a></td>
+                  <td>Secret</td>
+                  <td><a href="#store-upload-credentials" data-open-details>Authenticate the publishing client</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_REFRESH_TOKEN</code></td>
-                  <td>Authorizes uploads using the listing owner’s account</td>
-                  <td><a href="#store-upload-credentials" data-open-details>Generate the refresh token</a></td>
+                  <td>Secret</td>
+                  <td><a href="#store-upload-credentials" data-open-details>Authorize store uploads</a></td>
                 </tr>
               </tbody>
             </table>
@@ -714,9 +701,38 @@ pnpm lint:fix</code></pre>
             upload tool can automate it.
           </p>
           <div class="detail-list">
-            <details id="store-upload-credentials">
-              <summary>How do I get the Chrome Web Store upload credentials?</summary>
+            <details id="production-drive">
+              <summary>How do I configure the production Drive client ID?</summary>
               <ol>
+                <li>
+                  In Google Auth Platform, use the project from the
+                  <a href="#drive-oauth" data-open-details>Drive OAuth setup</a>.
+                  Create a <strong>Web application</strong> client with
+                  <code>https://&lt;PUBLISHED_EXTENSION_ID&gt;.chromiumapp.org/</code>
+                  as its authorized redirect URI.
+                </li>
+                <li>
+                  Under <strong>Audience</strong>, select <strong>Publish app</strong> and
+                  confirm the status is <strong>In production</strong>. Complete any checks
+                  requested in <strong>Verification Center</strong>.
+                </li>
+                <li>
+                  In the GitHub repository, open <strong>Settings → Environments → production</strong>.
+                  Under <strong>Environment variables</strong>, choose <strong>Add variable</strong>.
+                  Set the name to <code>VITE_GOOGLE_DRIVE_CLIENT_ID</code> and the value to the
+                  production client’s <strong>Client ID</strong>.
+                </li>
+              </ol>
+              <p>The release workflow and <code>pnpm zip:release</code> both use this variable.</p>
+            </details>
+            <details id="store-upload-credentials">
+              <summary>How do I configure Chrome Web Store uploads?</summary>
+              <ol>
+                <li>
+                  <strong>Find the listing ID</strong>
+                  <p>Open the extension in Chrome Web Store Developer Dashboard.
+                    Save its item ID as <code>CHROME_EXTENSION_ID</code>.</p>
+                </li>
                 <li>
                   <strong>Prepare the project</strong>
                   <ul>
@@ -790,7 +806,7 @@ pnpm lint:fix</code></pre>
                     </li>
                     <li>
                       Under <strong>Environment secrets</strong>, use <strong>Add secret</strong>
-                      to save each name and value from the table above.
+                      to save the four <code>CHROME_</code> settings from the table above.
                     </li>
                   </ul>
                 </li>
