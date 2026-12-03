@@ -339,26 +339,6 @@ pnpm dev</code></pre>
                 See <a href="https://wxt.dev/guide/essentials/config/environment-variables.html">WXT’s supported env <span class="external-link-tail">files&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a> for the full list.
               </p>
             </details>
-            <details id="gemini-key">
-              <summary>How do I configure a Gemini key for local development?</summary>
-              <ol>
-                <li>
-                  In <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Google AI Studio’s API <span class="external-link-tail">Keys&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a>,
-                  select the Cloud project for your build. Job Buddy uses <code>job-buddy</code>.
-                </li>
-                <li>
-                  Create a key restricted to the <strong>Gemini API</strong>. The Job Buddy local
-                  key is named <code>job-buddy-local</code>.
-                </li>
-                <li>
-                  Paste the key into <strong>Settings → Gemini API</strong> in the extension, or
-                  set <code>VITE_GEMINI_API_KEY</code> in <code>.env.development</code> and restart
-                  <code>pnpm dev</code>. The env value preloads a key only when the development
-                  extension has none saved.
-                </li>
-              </ol>
-              <p>In the Chrome Web Store build, users enter their own Gemini key in Settings.</p>
-            </details>
             <details id="drive-oauth">
               <summary>How do I configure Google Drive OAuth?</summary>
               <ol>
@@ -466,6 +446,26 @@ pnpm dev</code></pre>
                   <p>The release workflow and <code>pnpm zip:release</code> both use this variable.</p>
                 </li>
               </ol>
+            </details>
+            <details id="gemini-key">
+              <summary>How do I configure a Gemini key for local development?</summary>
+              <ol>
+                <li>
+                  In <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Google AI Studio’s API <span class="external-link-tail">Keys&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a>,
+                  select the Cloud project for your build. Job Buddy uses <code>job-buddy</code>.
+                </li>
+                <li>
+                  Create a key restricted to the <strong>Gemini API</strong>. The Job Buddy local
+                  key is named <code>job-buddy-local</code>.
+                </li>
+                <li>
+                  Paste the key into <strong>Settings → Gemini API</strong> in the extension, or
+                  set <code>VITE_GEMINI_API_KEY</code> in <code>.env.development</code> and restart
+                  <code>pnpm dev</code>. The env value preloads a key only when the development
+                  extension has none saved.
+                </li>
+              </ol>
+              <p>In the Chrome Web Store build, users enter their own Gemini key in Settings.</p>
             </details>
           </div>
         </section>
