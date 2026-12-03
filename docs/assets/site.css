@@ -1067,6 +1067,24 @@ pre code {
     border-color: var(--link);
   }
 }
+.rule-examples .visual-controls button {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.rule-examples .visual-controls button:where([aria-pressed='false']):hover {
+  border-color: var(--muted);
+  background: var(--soft);
+}
+.rule-examples .visual-controls [aria-pressed='true'] {
+  border-color: var(--link);
+  background: var(--soft);
+}
+.rule-examples pre {
+  margin-top: 0;
+}
 @media (max-width: 560px) {
   .visual-controls button {
     font-size: 13px;
@@ -1074,7 +1092,8 @@ pre code {
 }
 @media (forced-colors: active) {
   .command-tabs .command-tab-list button,
-  .visual-tour .visual-controls button {
+  .visual-tour .visual-controls button,
+  .rule-examples .visual-controls button:hover {
     /* Preserve transparent unselected borders; supply system colors ourselves. */
     forced-color-adjust: none;
     color: ButtonText;
