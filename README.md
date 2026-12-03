@@ -6,7 +6,7 @@ Save your profile once and use Job Buddy to fill supported job application forms
 Import your resume, review your details, and fill forms with one click.
 
 [![Add to Chrome](docs/assets/badges/add-to-chrome.svg)](https://chromewebstore.google.com/detail/job-buddy/oaadklbdofbaanfcijknaehfkbekdmbk)
-[![Documentation](docs/assets/badges/website-and-docs.svg)](https://myowinthein.github.io/job-buddy/)
+[![Documentation](docs/assets/badges/website-and-docs.svg)](https://job-buddy.myowin.dev/)
 
 <img src="docs/assets/images/autofill-demo.png?v=4e0e76e4d8ed" alt="Job Buddy autofilling the original Morrow Studio demo application with sample profile details" width="1000">
 
@@ -32,12 +32,12 @@ After installing Job Buddy, you need a
 A resume in PDF or DOCX format is optional. You can import your details from it or
 enter them manually.
 
-Follow the [walkthrough](https://myowinthein.github.io/job-buddy/#start) to set up
+Follow the [walkthrough](https://job-buddy.myowin.dev/#start) to set up
 Job Buddy, add your profile and start autofill.
 
 On an application page, open Job Buddy and click **Fill Form**. Review the filled
 answers before submitting; Job Buddy does not submit applications for you.
-You can try autofill on the [demo form](https://myowinthein.github.io/job-buddy/demo/).
+You can try autofill on the [demo form](https://job-buddy.myowin.dev/demo/).
 
 Your profile is stored in your browser, with optional Google Drive backup.
 Resume import, autofill and mapping reviews send relevant data to Gemini.

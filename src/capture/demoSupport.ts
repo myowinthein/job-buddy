@@ -6,7 +6,7 @@ import { calculateDerivedFields } from '../utils/derivedFields';
 import type { Profile } from '../types/profile';
 import type { AIFieldPayload } from '../resume-ai/types';
 
-export const publicURL = 'https://myowinthein.github.io/job-buddy/demo/';
+export const publicURL = 'https://job-buddy.myowin.dev/demo/';
 export const sample = JSON.parse(
   await readFile(resolve('src/capture/fixtures/demo-profile.json'), 'utf8'),
 ) as { profile: Profile };
@@ -19,7 +19,7 @@ export async function serveDemo(context: BrowserContext) {
       ['index.html', 'style.css', 'demo.js', 'presence.js'].map(
         async (name) =>
           [
-            `/job-buddy/demo/${name === 'index.html' ? '' : name}`,
+            `/demo/${name === 'index.html' ? '' : name}`,
             {
               body: await readFile(resolve('docs/demo', name)),
               contentType: name.endsWith('.html')
@@ -41,8 +41,8 @@ export async function serveDemo(context: BrowserContext) {
   for (const name of ['theme-init.js', 'theme-toggle.css']) {
     await context.route(
       (url) =>
-        url.origin === 'https://myowinthein.github.io' &&
-        url.pathname === `/job-buddy/assets/${name}`,
+        url.origin === new URL(publicURL).origin &&
+        url.pathname === `/assets/${name}`,
       async (route) =>
         route.fulfill({
           contentType: name.endsWith('.css') ? 'text/css' : 'application/javascript',

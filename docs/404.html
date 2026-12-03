@@ -7,12 +7,12 @@
     <meta name="robots" content="noindex" />
     <base href="./" />
     <script>
-      // Resolve website assets in both local previews and GitHub Pages.
-      document.querySelector('base').href = location.pathname.startsWith('/docs/')
-        ? '/docs/'
-        : location.pathname.startsWith('/job-buddy/')
-          ? '/job-buddy/'
-          : '/';
+      // Resolve website assets from missing paths on each supported host.
+      const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+      const legacy = location.hostname === 'myowinthein.github.io';
+      const prefix = /^\/(docs|job-buddy)\//.exec(location.pathname);
+      const usesPrefix = prefix && (local || (legacy && prefix[1] === 'job-buddy'));
+      document.querySelector('base').href = usesPrefix ? prefix[0] : '/';
     </script>
     <link rel="icon" href="assets/icons/icon.svg" />
     <script src="assets/theme-init.js?v=391bfb9c1044"></script>

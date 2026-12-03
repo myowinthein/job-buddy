@@ -96,7 +96,7 @@ for (const chapterId of chapterIds) {
           geminiApiKey: 'synthetic-key',
           geminiModel: 'gemini-3.8-flash',
           learnedMappings: {
-            'myowinthein.github.io': {
+            'job-buddy.myowin.dev': {
               firstname: {
                 path: 'personal.firstName',
                 count: 2,
@@ -369,7 +369,7 @@ for (const chapterId of chapterIds) {
           const input = human(view);
           if (scene.id === 'mappings-list') {
             await navigate(view, 'Learned Mappings');
-            await input.click(view.getByRole('button', { name: /^myowinthein.github.io/ }));
+            await input.click(view.getByRole('button', { name: /^job-buddy\.myowin\.dev/ }));
           } else if (scene.id === 'mappings-edit') {
             await input.click(view.getByRole('button', { name: /^careers.morrow.example/ }));
             await input.click(

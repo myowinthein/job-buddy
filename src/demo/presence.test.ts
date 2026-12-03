@@ -6,6 +6,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('demo presence scope', () => {
   it('allows only the hosted demo and known local preview paths', () => {
     for (const url of [
+      'https://job-buddy.myowin.dev/demo/',
+      'https://job-buddy.myowin.dev/demo/index.html?sample=1',
       'https://myowinthein.github.io/job-buddy/demo/',
       'https://myowinthein.github.io/job-buddy/demo/index.html?sample=1',
       'http://127.0.0.1:3000/docs/demo/',
@@ -14,6 +16,10 @@ describe('demo presence scope', () => {
     ])
       expect(isDemoURL(new URL(url)), url).toBe(true);
     for (const url of [
+      'https://job-buddy.myowin.dev/',
+      'https://job-buddy.myowin.dev/demo/other',
+      'https://job-buddy.myowin.dev.example.test/demo/',
+      'http://job-buddy.myowin.dev/demo/',
       'https://myowinthein.github.io/',
       'https://myowinthein.github.io/other/demo/',
       'https://myowinthein.github.io/job-buddy/demo/other',
@@ -26,7 +32,7 @@ describe('demo presence scope', () => {
   });
 });
 
-function environment(href = 'https://myowinthein.github.io/job-buddy/demo/') {
+function environment(href = 'https://job-buddy.myowin.dev/demo/') {
   const url = new URL(href);
   const addEventListener = vi.fn();
   const postMessage = vi.fn();

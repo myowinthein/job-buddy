@@ -201,7 +201,7 @@ for (const theme of ['light', 'dark'] as const) {
           geminiApiKey: 'synthetic-key',
           geminiModel: 'gemini-3.5-flash-lite',
           learnedMappings: {
-            'myowinthein.github.io': {
+            'job-buddy.myowin.dev': {
               firstname: {
                 path: 'personal.firstName',
                 count: 2,

@@ -1,6 +1,8 @@
 const CHANNEL = 'job-buddy-demo';
 
 export function isDemoURL(url: URL): boolean {
+  if (url.origin === 'https://job-buddy.myowin.dev')
+    return /^\/demo\/(?:index\.html)?$/.test(url.pathname);
   if (url.origin === 'https://myowinthein.github.io')
     return /^\/job-buddy\/demo\/(?:index\.html)?$/.test(url.pathname);
   return (

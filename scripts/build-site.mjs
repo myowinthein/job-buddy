@@ -102,7 +102,7 @@ async function renderLegalPage(page) {
     root: page.root,
     title: markdown.utils.escapeHtml(title),
     description: markdown.utils.escapeHtml(description),
-    url: `https://myowinthein.github.io/job-buddy/${page.path.replace(/index\.html$/, '')}`,
+    url: `https://job-buddy.myowin.dev/${page.path.replace(/index\.html$/, '')}`,
     heading: markdown.render(`# ${title}`).trimEnd(),
     date: legalDate.format(date),
     updated,

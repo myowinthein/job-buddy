@@ -1130,7 +1130,7 @@ export function SettingsSection({ onImportComplete, onResetComplete }: Props) {
         >
           <div role="group" aria-label="Support links" className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <a
-              href="https://myowinthein.github.io/job-buddy/"
+              href="https://job-buddy.myowin.dev/"
               target="_blank"
               rel="noopener noreferrer"
               className={footerLinkCls}
@@ -1159,7 +1159,7 @@ export function SettingsSection({ onImportComplete, onResetComplete }: Props) {
           </div>
           <div role="group" aria-label="Legal links" className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <a
-              href="https://myowinthein.github.io/job-buddy/legal/privacy/"
+              href="https://job-buddy.myowin.dev/legal/privacy/"
               target="_blank"
               rel="noopener noreferrer"
               className={footerLinkCls}
@@ -1168,7 +1168,7 @@ export function SettingsSection({ onImportComplete, onResetComplete }: Props) {
               <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
             </a>
             <a
-              href="https://myowinthein.github.io/job-buddy/legal/disclaimer/"
+              href="https://job-buddy.myowin.dev/legal/disclaimer/"
               target="_blank"
               rel="noopener noreferrer"
               className={footerLinkCls}
