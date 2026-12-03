@@ -391,11 +391,10 @@ pnpm dev</code></pre>
                       and name it <code>job-buddy-drive-local</code>.
                     </li>
                     <li>
-                      Under <strong>Authorized redirect URIs</strong>, click <strong>Add URI</strong>
-                      and enter <code>https://&lt;DEV_EXTENSION_ID&gt;.chromiumapp.org/</code> using the
-                      copied ID, including the trailing slash. Click <strong>Create</strong>. If
-                      Chrome assigns a different ID to a later unpacked build, register that
-                      build’s redirect URI on the same local client.
+                      Under <strong>Authorized redirect URIs</strong>, add
+                      <code>https://&lt;DEV_EXTENSION_ID&gt;.chromiumapp.org/</code> using the copied ID,
+                      keep the trailing slash, and click <strong>Create</strong>.
+                      If the extension ID changes, add its new redirect URI to the same client.
                     </li>
                   </ul>
                 </li>
