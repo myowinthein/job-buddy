@@ -440,21 +440,36 @@ pnpm dev</code></pre>
               <summary>How do I configure a Gemini key for local development?</summary>
               <ol>
                 <li>
-                  In <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Google AI Studio’s API <span class="external-link-tail">Keys&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a>,
-                  select the Cloud project for your build. Job Buddy uses <code>job-buddy</code>.
+                  <strong>Create the API key</strong>
+                  <ul>
+                    <li>
+                      In <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Google AI Studio’s API <span class="external-link-tail">Keys&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a>,
+                      select the Cloud project for your build. Job Buddy uses <code>job-buddy</code>.
+                    </li>
+                    <li>
+                      Create a key restricted to the <strong>Gemini API</strong>. The Job Buddy local
+                      key is named <code>job-buddy-local</code>.
+                    </li>
+                  </ul>
                 </li>
                 <li>
-                  Create a key restricted to the <strong>Gemini API</strong>. The Job Buddy local
-                  key is named <code>job-buddy-local</code>.
+                  <strong>Test locally</strong>
+                  <ul>
+                    <li>Paste the key into <strong>Settings → Gemini API</strong> in the extension.</li>
+                    <li>
+                      Alternatively, set <code>VITE_GEMINI_API_KEY</code> in <code>.env.development</code>
+                      and restart <code>pnpm dev</code>. The env value preloads a key only when the
+                      development extension has none saved.
+                    </li>
+                  </ul>
                 </li>
                 <li>
-                  Paste the key into <strong>Settings → Gemini API</strong> in the extension, or
-                  set <code>VITE_GEMINI_API_KEY</code> in <code>.env.development</code> and restart
-                  <code>pnpm dev</code>. The env value preloads a key only when the development
-                  extension has none saved.
+                  <strong>Prepare for public use</strong>
+                  <ul>
+                    <li>In the Chrome Web Store build, users enter their own Gemini key in Settings.</li>
+                  </ul>
                 </li>
               </ol>
-              <p>In the Chrome Web Store build, users enter their own Gemini key in Settings.</p>
             </details>
           </div>
         </section>
