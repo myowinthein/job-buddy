@@ -1,4 +1,4 @@
-<!-- helm-rule: agent-helm@v3.10.0 -->
+<!-- helm-rule: agent-helm@v3.11.0 -->
 # Design Rules
 
 Build responsive, accessible interfaces around the project's real content and users. Avoid interchangeable layouts and decorative filler often called AI slop. These are practical design constraints, not a complete design method or an authorship test.
@@ -26,6 +26,7 @@ Do not automatically add these patterns to make a page seem modern, polished or 
 | Repeated feature triplets | Splitting, padding or truncating explanations into three equal icon cards with matching paragraphs. |
 | Containers around everything | Boxing every paragraph, nesting cards or forcing unrelated content into bento grids with repeated padding, shadows and rounded surfaces. |
 | Pill and badge clutter | Turning ordinary headings and descriptive labels into chips or promotional badges without a status, category or filter purpose. |
+| Dot-separated defaults | Automatically joining summaries, metadata or groups of facts with dots. Compare sentences, spacing, separate rows, lists and aligned label–value layouts. Use dots only when a compact inline group suits the content better than those alternatives. Preserve useful established uses, readable wrapping and accessible structure. |
 | Decorative icon furniture | Adding pastel icon tiles, sparkles, emoji or generic pictograms before every heading or feature without conveying information. |
 | Meaningless accent strips | Repeating colored edges on cards/callouts without a warning, selection, category or other content purpose. |
 | Template labels and numbering | Decorative uppercase eyebrows, repeated headings, technical-looking monospace metadata or `01 / 02 / 03` markers on unordered content. |

@@ -1,4 +1,4 @@
-<!-- helm-rule: agent-helm@v3.10.0 -->
+<!-- helm-rule: agent-helm@v3.11.0 -->
 # Interaction Rules
 
 Keep preferences, input feedback, cursors and link behavior predictable during requested interface work, including documentation sites. Preserve explicit user choices, project conventions, existing controls and the output medium's capabilities. Apply only relevant sections; loading this rule starts no redesign, scan, installation, workflow or extra execution authority.
@@ -9,7 +9,7 @@ Writing owns prose and editorial references; Design owns visual composition, res
 
 Keep feedback behavior consistent for comparable operations across buttons, links and other controls: when pending, completion and failure states appear, change and clear. Make these states clear without requiring hover for essential feedback. Confirm success only after the operation succeeds. Connect errors to the affected task and useful recovery. Follow project presentation conventions, allowing different treatments where the context warrants them.
 
-Keep loading and error popups readable within the visible viewport as people scroll, resize, zoom or adjust text size and spacing. Reposition or reflow them without moving surrounding content or obscuring the focused control.
+Default small feedback popups to their content width plus normal padding, within viewport limits. Place them close to their control with a small, consistent gap measured from its visible edge, rather than from a padded wrapper. Keep control-attached popups with their control as it scrolls, hiding them while the control is offscreen and restoring any current message when it returns. Keep loading and error popups readable as people resize, zoom or adjust text size and spacing. Reposition or reflow them without moving surrounding content or obscuring the focused control.
 
 Avoid flashing loading labels, spinners or busy cursors for near-instant actions. Any delay applies to pending visuals, not the operation, required accessibility state or duplicate-activation protection. Keep unrelated controls usable, communicate temporary unavailability, and clear stale loading feedback and restore appropriate controls when work ends. Choose visual timing for the task rather than imposing a universal delay.
 
@@ -21,7 +21,7 @@ Keep keyboard focus visible on the actual focused control independently of hover
 
 Keep custom indicators complete and unclipped at control, scroll-container and viewport edges. For inline text links, preserve natural word spacing and paragraph line height. Use only the clearance needed around text and icons to keep the indicator visibly separate from the underline, including when links wrap or text is enlarged.
 
-For bordered controls, default to placing the focus indicator over the existing border when it remains clearly distinguishable. If matching or similar colors make it blend in, leave a small gap. Keep the component's size and layout unchanged. Exact colors, shape, thickness, offsets and padding remain project choices, subject to accessibility requirements.
+For bordered controls, place the focus indicator over the existing border when it stays distinct. Leave a small gap if the colors blend. For invalid fields with borders, default to a red error border and add a separate red outline on keyboard focus with a small gap between them. Keep the component's size and layout stable. Follow the project's design system and accessibility requirements for color, shape, thickness and spacing.
 
 [Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html) adds AAA criteria, not an automatic AA requirement.
 
@@ -47,7 +47,7 @@ Keep only the latest copy error, clearing earlier error messages and their timer
 
 ## Preferences and persistence
 
-Reuse the project's controls, storage mechanism, defaults and intended setting scope. Persist choices meant for reuse, such as quality or theme; do not automatically persist transient inputs or per-item selections.
+Reuse the project's controls, storage mechanism, defaults and intended setting scope. Persist preferences users expect to carry across visits, such as theme and interface language. Keep temporary inputs and per-item selections scoped to their intended lifetime.
 
 - Match storage to lifetime: page-only state can stay in memory, tab-session state can use `sessionStorage`, and small non-sensitive preferences across visits can use `localStorage`. Use established cookie/account mechanisms when the server or account needs the setting; add no backend or cross-device synchronization merely to remember a choice.
 - Save deliberate preference changes, not calculated defaults on page load. Validate stored values; missing, cleared or invalid values use the setting's documented default without automatically saving that fallback. Restore valid choices before presenting a misleading selection, preserving server/client rendering consistency where applicable.
@@ -74,6 +74,7 @@ Keep existing accepted-data contracts. Limits need a product, format or resource
 | Composed text whose length matters, such as a title or biography | Show the maximum and a live count. |
 | Longer text rarely approaching its limit | Consider a near-limit counter with a task-appropriate threshold. |
 
+- Follow the project's pattern for identifying required fields. If it uses an asterisk, style it red by default and explain its meaning before the first field. Keep the required state programmatically available.
 - Explain restrictions and how to correct errors; color, width, borders, icons, placeholders or an unexplained disabled submit button cannot replace needed text. Associate hints, counters and errors with the field. Visible counts may update while typing; pace assistive announcements and do not interrupt text composition.
 - Preserve the answer after errors. For composed text, normally allow temporary excess and full paste so people can edit down; do not silently truncate, discard overflow or block paste. A justified hard stop needs clear feedback. Editing flexibility does not remove a larger resource-safety bound.
 - Keep counters, normalization and final validation consistent about limits and counting units, including emoji, combining characters, whitespace and newlines. HTML `maxlength` counts UTF-16 units; prefer user-perceived characters for writing limits when the data contract permits. Never strip meaningful text merely to fit.
