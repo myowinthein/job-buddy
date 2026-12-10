@@ -51,6 +51,9 @@ If a feature behaves unexpectedly, a guide is unclear or you have an idea for Jo
 Buddy, [open an issue](https://github.com/myowinthein/job-buddy/issues/new/choose).
 Documentation fixes and pull requests are also welcome.
 
+To set up Job Buddy locally and test your changes, see the
+[developer guide](https://job-buddy.myowin.dev/developers/).
+
 ## License
 
 Job Buddy is licensed under the [MIT License](LICENSE). © 2026 Myo Win Thein.
