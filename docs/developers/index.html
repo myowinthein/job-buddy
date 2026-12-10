@@ -304,15 +304,21 @@ pnpm dev</code></pre>
           </p>
           <div class="table-scroll">
             <table>
-              <thead><tr><th>Variable</th><th>Use</th></tr></thead>
+              <thead><tr><th>Variable</th><th>Local development</th><th>GitHub release build</th></tr></thead>
               <tbody>
                 <tr>
                   <td><code>VITE_GOOGLE_DRIVE_CLIENT_ID</code></td>
-                  <td>Enables Google Drive backups through the <a href="#drive-oauth" data-open-details>local Drive OAuth client</a>.</td>
+                  <td>Set the <a href="#drive-oauth" data-open-details>development OAuth client ID</a> to test Drive backup.</td>
+                  <td>
+                    Set the <a href="#drive-oauth" data-open-details>production OAuth client ID</a> as an
+                    <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-an-environment">environment <span class="external-link-tail">variable&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a>
+                    in GitHub’s <code>production</code> environment.
+                  </td>
                 </tr>
                 <tr>
                   <td><code>VITE_GEMINI_API_KEY</code></td>
-                  <td>Optionally <a href="#gemini-key" data-open-details>preloads a Gemini key</a> for local development.</td>
+                  <td>Optional. <a href="#gemini-key" data-open-details>Preload a Gemini key</a> for the development extension.</td>
+                  <td>Leave unset. Users enter their own key in the extension.</td>
                 </tr>
               </tbody>
             </table>
@@ -715,35 +721,28 @@ pnpm lint:fix</code></pre>
             code, builds the extension, uploads a Chrome Web Store draft and creates a GitHub release.
           </p>
           <p class="prose">
-            Add these settings to the repository’s GitHub <code>production</code> environment.
+            Add the following four
+            <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#creating-secrets-for-an-environment">environment <span class="external-link-tail">secrets&nbsp;<svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/icons/external-link.svg#external-link" /></svg></span></a>
+            to the repository’s GitHub <code>production</code> environment.
           </p>
           <div class="table-scroll">
             <table>
-              <thead><tr><th>Setting</th><th>Store as</th><th>Purpose</th></tr></thead>
+              <thead><tr><th>Secret</th><th>Purpose</th></tr></thead>
               <tbody>
                 <tr>
-                  <td><code>VITE_GOOGLE_DRIVE_CLIENT_ID</code></td>
-                  <td>Variable</td>
-                  <td><a href="#drive-oauth" data-open-details>Set up Google Drive OAuth</a></td>
-                </tr>
-                <tr>
                   <td><code>CHROME_EXTENSION_ID</code></td>
-                  <td>Secret</td>
                   <td><a href="#store-upload-credentials" data-open-details>Identify the store listing</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_CLIENT_ID</code></td>
-                  <td>Secret</td>
                   <td><a href="#store-upload-credentials" data-open-details>Identify the publishing client</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_CLIENT_SECRET</code></td>
-                  <td>Secret</td>
                   <td><a href="#store-upload-credentials" data-open-details>Authenticate the publishing client</a></td>
                 </tr>
                 <tr>
                   <td><code>CHROME_REFRESH_TOKEN</code></td>
-                  <td>Secret</td>
                   <td><a href="#store-upload-credentials" data-open-details>Authorize store uploads</a></td>
                 </tr>
               </tbody>
