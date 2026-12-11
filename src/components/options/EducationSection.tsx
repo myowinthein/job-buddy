@@ -21,6 +21,7 @@ import { fieldCls as cls } from './shared/fieldCls';
 import { removeEntryErrors } from './shared/entryErrors';
 import { useScrollToNewEntry } from './shared/useScrollToNewEntry';
 import { useDateRangeValidation } from './shared/useDateRangeValidation';
+import { useSavedEntryOrder } from './shared/useSavedEntryOrder';
 
 interface Props {
   profile: Partial<Profile>;
@@ -75,6 +76,7 @@ export function EducationSection({ profile, onSave }: Props) {
   const [entries, setEntries] = useState<Row[]>(() =>
     profile.education?.length ? profile.education.map(initRow) : [emptyRow()],
   );
+  const { orderedEntries, recordSavedOrder } = useSavedEntryOrder(entries);
   const [partialDates, setPartialDates] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { showToast } = useToast();
@@ -165,7 +167,10 @@ export function EducationSection({ profile, onSave }: Props) {
     if (!validate()) return;
     setSaving(true);
     await saveSection(
-      saveDraft,
+      async (patch) => {
+        await saveDraft(patch);
+        recordSavedOrder();
+      },
       {
         education: entries.map((r) => ({
           institution: r.institution.trim(),
@@ -212,7 +217,7 @@ export function EducationSection({ profile, onSave }: Props) {
       )}
 
       <div ref={entriesContainerRef}>
-        {entries.map((row, idx) => (
+        {orderedEntries.map(({ row, index: idx }) => (
           <ExpandableCard
             id={`entry-education-${idx}`}
             key={row.rowId}

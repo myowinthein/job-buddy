@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';
 import { EducationSection } from './EducationSection';
 import { ToastProvider } from '@/src/components/ui/Toast';
 import type { Profile } from '@/src/types/profile';
+import '@/src/testing/scrollIntoViewStub';
 
 afterEach(cleanup);
 
@@ -31,17 +32,23 @@ it('sets coursework expansion per institution and preserves manual closing while
     { institution: 'First', degree: 'BSc', fieldOfStudy: 'Design', startDate: '2020', grade: '3.8' },
     { institution: 'Second', degree: 'MSc', fieldOfStudy: 'Design', startDate: '2024' },
   ] });
-  fireEvent.click(screen.getByRole('button', { name: /^First: BSc/ }));
-  fireEvent.click(screen.getByRole('button', { name: /^Second: MSc/ }));
-  const [first, second] = screen.getAllByText('Grade and coursework').map((summary) => summary.closest('details')!);
+  const firstButton = screen.getByRole('button', { name: /^First: BSc/ });
+  const secondButton = screen.getByRole('button', { name: /^Second: MSc/ });
+  fireEvent.click(firstButton);
+  fireEvent.click(secondButton);
+  const firstEntry = within(document.getElementById(firstButton.getAttribute('aria-controls')!)!);
+  const secondEntry = within(document.getElementById(secondButton.getAttribute('aria-controls')!)!);
+  const first = firstEntry.getByText('Grade and coursework').closest('details')!;
+  const second = secondEntry.getByText('Grade and coursework').closest('details')!;
   expect(first.open).toBe(true);
   expect(second.open).toBe(false);
   first.open = false;
-  fireEvent.change(screen.getAllByLabelText(/^Institution/)[0], { target: { value: 'Updated' } });
+  fireEvent.change(firstEntry.getByLabelText(/^Institution/), { target: { value: 'Updated' } });
   expect(first.open).toBe(false);
   second.open = true;
-  fireEvent.change(screen.getAllByLabelText('Grade / GPA')[1], { target: { value: '4.0' } });
-  fireEvent.change(screen.getAllByLabelText('Grade / GPA')[1], { target: { value: '' } });
+  const grade = secondEntry.getByLabelText('Grade / GPA');
+  fireEvent.change(grade, { target: { value: '4.0' } });
+  fireEvent.change(grade, { target: { value: '' } });
   expect(second.open).toBe(true);
 });
 
@@ -54,6 +61,42 @@ it('shows a green Current badge on collapsed education and follows the current-s
   fireEvent.click(screen.getByRole('checkbox', { name: /currently studying/i }));
   fireEvent.click(document.querySelector<HTMLButtonElement>('[data-entry-toggle][aria-expanded="true"]')!);
   expect(screen.getByText('Current')).toBeTruthy();
+});
+
+it('moves new studies into saved order using year-only dates and current status', async () => {
+  const completed = {
+    institution: 'First College', degree: 'BSc', fieldOfStudy: 'Design',
+    startDate: '2024-06', endDate: '2025', isCurrent: false,
+  };
+  const current = {
+    institution: 'Second College', degree: 'MSc', fieldOfStudy: 'Design',
+    startDate: '2020-09', isCurrent: true,
+  };
+  const { onSave } = renderSection({ education: [completed, current] });
+  const cards = () => screen.getAllByRole('button', { name: /: (BSc|MSc|PhD)/ });
+  const completedCard = screen.getByRole('button', { name: /^First College: BSc/ });
+  const currentCard = screen.getByRole('button', { name: /^Second College: MSc/ });
+  expect(cards()).toEqual([currentCard, completedCard]);
+
+  fireEvent.click(screen.getByRole('button', { name: '+ Add Education' }));
+  fireEvent.change(screen.getByLabelText(/^Institution/), { target: { value: 'New College' } });
+  fireEvent.change(screen.getByLabelText(/^Degree/), { target: { value: 'PhD' } });
+  fireEvent.change(screen.getByLabelText(/^Field of Study/i), { target: { value: 'Design' } });
+  const startDate = within(screen.getByRole('group', { name: /^Start Date/ }));
+  fireEvent.change(startDate.getByLabelText('Year'), { target: { value: '2023' } });
+  fireEvent.click(screen.getByRole('checkbox', { name: /currently studying/i }));
+  const newCard = screen.getByRole('button', { name: /^New College: PhD/ });
+  expect(cards()).toEqual([currentCard, completedCard, newCard]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(cards()).toEqual([newCard, currentCard, completedCard]));
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+    education: [
+      expect.objectContaining(completed),
+      expect.objectContaining(current),
+      expect.objectContaining({ institution: 'New College', startDate: '2023', isCurrent: true }),
+    ],
+  }));
 });
 
 describe('EducationSection — initRow legacy-profile defaults', () => {

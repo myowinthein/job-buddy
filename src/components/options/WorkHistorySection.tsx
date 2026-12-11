@@ -23,7 +23,6 @@ import type {
   NoticePeriodUnit,
 } from '@/src/types/profile';
 import { calculateExperience } from '@/src/utils/experience';
-import { recentEntryIndices } from '@/src/autofill/entryRecency';
 import { FormField } from './shared/FormField';
 import { ExpandableCard } from './shared/ExpandableCard';
 import { MonthYearPicker } from './shared/MonthYearPicker';
@@ -35,6 +34,7 @@ import { fieldCls as cls } from './shared/fieldCls';
 import { removeEntryErrors } from './shared/entryErrors';
 import { useScrollToNewEntry } from './shared/useScrollToNewEntry';
 import { useDateRangeValidation } from './shared/useDateRangeValidation';
+import { useSavedEntryOrder } from './shared/useSavedEntryOrder';
 
 interface Props {
   profile: Partial<Profile>;
@@ -103,9 +103,6 @@ function initRow(raw: WorkHistoryEntry): LocalRow {
 const started = (row: LocalRow) =>
   Object.entries(row).some(([key, value]) => key !== 'rowId' && key !== 'placeholder' && !!value);
 
-const entryOrder = (rows: LocalRow[]) =>
-  new Map(recentEntryIndices(rows).map((index, rank) => [rows[index].rowId, rank]));
-
 const cardSummary = (row: LocalRow) => (
   <>
     {row.company || row.title || 'New entry'}
@@ -120,11 +117,7 @@ export function WorkHistorySection({ profile, onSave }: Props) {
   const [entries, setEntries] = useState<LocalRow[]>(() =>
     profile.workHistory?.length ? profile.workHistory.map(initRow) : [emptyRow(true)],
   );
-  const [savedEntryOrder, setSavedEntryOrder] = useState(() => entryOrder(entries));
-  // Display order keeps profile indices stable for field navigation and mappings.
-  const orderedEntries = entries
-    .map((row, index) => ({ row, index, rank: savedEntryOrder.get(row.rowId) ?? savedEntryOrder.size }))
-    .sort((a, b) => a.rank - b.rank);
+  const { orderedEntries, recordSavedOrder } = useSavedEntryOrder(entries);
 
   // ── Career summary ──────────────────────────────────────────────────────────
   const [partialDates, setPartialDates] = useState<Record<string, boolean>>({});
@@ -249,7 +242,7 @@ export function WorkHistorySection({ profile, onSave }: Props) {
     await saveSection(
       async (patch) => {
         await saveDraft(patch);
-        setSavedEntryOrder(entryOrder(entries));
+        recordSavedOrder();
       },
       {
         workHistory: entries.filter(started).map((r) => ({
