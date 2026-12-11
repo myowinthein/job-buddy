@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-li
 import { WorkHistorySection } from './WorkHistorySection';
 import { ToastProvider } from '@/src/components/ui/Toast';
 import type { Profile, WorkHistoryEntry } from '@/src/types/profile';
+import '@/src/testing/scrollIntoViewStub';
 
 afterEach(cleanup);
 
@@ -23,6 +24,45 @@ it('keeps the Current badge visible on a collapsed role and updates it with curr
   fireEvent.click(screen.getByRole('button', { name: /^Acme: Engineer/ }));
   fireEvent.click(screen.getByLabelText('I currently work here'));
   expect(screen.queryByText('Current')).toBeNull();
+});
+
+it('orders saved roles by recency and moves a new current role only after a successful save', async () => {
+  const workHistory: WorkHistoryEntry[] = [
+    { company: 'Earlier', title: 'Engineer', startDate: '2018-04', endDate: '2020-06', isCurrent: false },
+    { company: 'Ongoing', title: 'Engineer', startDate: '2021-05', isCurrent: true },
+    { company: 'Later', title: 'Engineer', startDate: '2024-08', endDate: '2025-01', isCurrent: false },
+  ];
+  const onSave = vi.fn().mockRejectedValueOnce(new Error('Save failed')).mockResolvedValue(undefined);
+  renderSection({ workHistory }, onSave);
+
+  const roles = () => screen.getAllByRole('button', { name: /: Engineer/ });
+  const role = (company: string) => screen.getByRole('button', { name: new RegExp(`^${company}: Engineer`) });
+  const savedOrder = ['Ongoing', 'Later', 'Earlier'].map(role);
+  expect(roles()).toEqual(savedOrder);
+
+  fireEvent.click(screen.getByRole('button', { name: '+ Add Entry' }));
+  fireEvent.change(screen.getByPlaceholderText('Acme Inc.'), { target: { value: 'New role' } });
+  fireEvent.change(screen.getByPlaceholderText('Senior Software Engineer'), { target: { value: 'Engineer' } });
+  const startDate = within(screen.getByRole('group', { name: /^Start Date/ }));
+  fireEvent.change(startDate.getByLabelText('Year'), { target: { value: '2026' } });
+  fireEvent.change(startDate.getByLabelText('Month'), { target: { value: '06' } });
+  fireEvent.click(screen.getByLabelText('I currently work here'));
+  const newRole = role('New role');
+  expect(roles()).toEqual([...savedOrder, newRole]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText('Could not save your changes. Try again.');
+  expect(roles()).toEqual([...savedOrder, newRole]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(roles()).toEqual([newRole, ...savedOrder]));
+  expect(newRole.getAttribute('aria-expanded')).toBe('true');
+  expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({
+    workHistory: [
+      ...workHistory.map((entry) => expect.objectContaining(entry)),
+      expect.objectContaining({ company: 'New role', startDate: '2026-06', isCurrent: true }),
+    ],
+  }));
 });
 
 it('keeps an over-limit summary intact and rejects saving until it is shortened', async () => {
