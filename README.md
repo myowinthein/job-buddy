@@ -26,21 +26,13 @@ own job search and made it free and open source for others to use.
 
 ## How to use it
 
-After installing Job Buddy, you need a
-[Gemini API key](https://aistudio.google.com/api-keys). Gemini offers a free tier, with
-[usage limits](https://ai.google.dev/gemini-api/docs/rate-limits) that vary by model.
-A resume in PDF or DOCX format is optional. You can import your details from it or
-enter them manually.
-
-Follow the [walkthrough](https://job-buddy.myowin.dev/#start) to set up
-Job Buddy, add your profile and start autofill.
-
-On an application page, open Job Buddy and click **Fill Form**. Review the filled
-answers before submitting; Job Buddy does not submit applications for you.
-You can try autofill on the [demo form](https://job-buddy.myowin.dev/demo/).
+Job Buddy requires a [Gemini API key](https://aistudio.google.com/api-keys).
+Follow the [walkthrough](https://job-buddy.myowin.dev/#start) to set up your profile,
+then try autofill on the [demo form](https://job-buddy.myowin.dev/demo/).
+You review the answers and submit applications yourself.
 
 Your profile is stored in your browser, with optional Google Drive backup.
-Resume import, autofill and mapping reviews send relevant data to Gemini.
+Resume import, autofill, and mapping reviews send relevant data to Gemini.
 Filling a form shares the filled details with that website.
 
 <a name="help-me-improve-it"></a>
