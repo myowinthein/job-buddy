@@ -71,6 +71,7 @@ function DocUploader({
   onChange: (updates: Partial<DocState>) => void;
 }) {
   const label = definition.label;
+  const urlLabel = definition.inputLabel;
   const inputRef = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
   const [fileActionError, setFileActionError] = useState('');
@@ -130,22 +131,22 @@ function DocUploader({
       aria-label={label}
       className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg mb-4"
     >
-      <h3 className="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-3">{label}</h3>
-      <FormField
-        label={definition.inputLabel ?? definition.label}
-        required={definition.required}
-        error={state.urlError}
-      >
-        <input
-          id={definition.inputId}
-          type="url"
-          className={fieldCls(state.urlError)}
-          value={state.url}
-          onChange={(event) => onChange({ url: event.target.value, urlError: '' })}
-          onBlur={() => onChange({ urlError: urlError(state.url) })}
-          placeholder="https://drive.google.com/file/..."
-        />
-      </FormField>
+      {urlLabel && (
+        <>
+          <h3 className="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-3">{label}</h3>
+          <FormField label={urlLabel} required={definition.required} error={state.urlError}>
+            <input
+              id={definition.inputId}
+              type="url"
+              className={fieldCls(state.urlError)}
+              value={state.url}
+              onChange={(event) => onChange({ url: event.target.value, urlError: '' })}
+              onBlur={() => onChange({ urlError: urlError(state.url) })}
+              placeholder="https://drive.google.com/file/..."
+            />
+          </FormField>
+        </>
+      )}
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -196,6 +197,7 @@ function DocUploader({
           </div>
         )}
         <button
+          id={urlLabel ? undefined : definition.inputId}
           type="button"
           disabled={state.reading}
           onClick={() => inputRef.current?.click()}
@@ -235,32 +237,35 @@ export function DocumentsSection({ profile, onSave }: Props) {
   const [coverLetter, setCoverLetter] = useState(() =>
     initDocState(profile.documents?.coverLetter),
   );
-  const [portfolio, setPortfolio] = useState(() => initDocState(profile.documents?.portfolio));
+  const [portfolio, setPortfolio] = useState(() =>
+    initDocState({ file: profile.documents?.portfolio?.file }),
+  );
   const coverRef = useRef<HTMLDetailsElement>(null);
-  const portfolioRef = useRef<HTMLDetailsElement>(null);
   const { showToast } = useToast();
   const [saving, setSaving] = useState(false);
-  const saveDraft = useSectionDraft({ cv: toEntry(cv), coverLetter: toEntry(coverLetter), portfolio: toEntry(portfolio) }, onSave);
+  const saveDraft = useSectionDraft(
+    { cv: toEntry(cv), coverLetter: toEntry(coverLetter), portfolioFile: portfolio.file },
+    onSave,
+  );
   const handleSave = async () => {
-    const cvError = urlError(cv.url),
-      coverError = urlError(coverLetter.url),
-      portfolioError = urlError(portfolio.url);
+    const cvError = urlError(cv.url);
+    const coverError = urlError(coverLetter.url);
     setCv((value) => ({ ...value, urlError: cvError }));
     setCoverLetter((value) => ({ ...value, urlError: coverError }));
-    setPortfolio((value) => ({ ...value, urlError: portfolioError }));
     if (coverError && coverRef.current) coverRef.current.open = true;
-    if (portfolioError && portfolioRef.current) portfolioRef.current.open = true;
-    if (cvError || coverError || portfolioError || cv.reading || coverLetter.reading || portfolio.reading) return;
+    if (cvError || coverError || cv.reading || coverLetter.reading || portfolio.reading) return;
     setSaving(true);
     const cover = toEntry(coverLetter);
-    const portfolioEntry = toEntry(portfolio);
+    const portfolioUrl = profile.documents?.portfolio?.url;
     await saveSection(
       saveDraft,
       {
         documents: {
           cv: toEntry(cv),
           coverLetter: Object.keys(cover).length ? cover : undefined,
-          portfolio: Object.keys(portfolioEntry).length ? portfolioEntry : undefined,
+          portfolio: portfolioUrl || portfolio.file
+            ? { url: portfolioUrl, file: portfolio.file ?? undefined }
+            : undefined,
         },
       },
       showToast,
@@ -303,7 +308,7 @@ export function DocumentsSection({ profile, onSave }: Props) {
             </ProfileDisclosure>
           ),
           portfolio: (field) => (
-            <ProfileDisclosure ref={portfolioRef} open={!!(portfolio.file || portfolio.url.trim())} className="mb-4">
+            <ProfileDisclosure open={!!portfolio.file} className="mb-4">
               <summary {...stableDisclosureFocus} className="cursor-pointer text-sm font-medium text-gray-800 dark:text-gray-200">
                 <span className="ml-2">{field.label}</span>
               </summary>

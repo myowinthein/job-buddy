@@ -133,7 +133,15 @@ const categoryFocusCases: [string, string, (profile: Profile) => Profile][] = [
       languages: [...p.languages, { language: '', proficiency: 'full_professional' }],
     }),
   ],
-  ['Links', 'field-linkedin', (p) => ({ ...p, links: { linkedin: '', custom: [] } })],
+  [
+    'Links',
+    'field-linkedin',
+    (p) => ({
+      ...p,
+      links: { linkedin: '', custom: [] },
+      documents: { ...p.documents, portfolio: { file: p.documents.portfolio?.file } },
+    }),
+  ],
   ['Documents', 'field-cv', (p) => ({ ...p, documents: { cv: {} } })],
   ['Salary', 'field-expected-0-amount', (p) => ({ ...p, salary: { ...p.salary, expected: [] } })],
 ];

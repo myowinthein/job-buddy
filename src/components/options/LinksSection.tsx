@@ -30,6 +30,7 @@ export function LinksSection({ profile, onSave }: Props) {
   const l = profile.links;
   const [form, setForm] = useState({
     linkedin: l?.linkedin ?? '',
+    portfolio: profile.documents?.portfolio?.url ?? '',
     github: l?.github ?? '',
     twitter: l?.twitter ?? '',
     dribbble: l?.dribbble ?? '',
@@ -95,14 +96,8 @@ export function LinksSection({ profile, onSave }: Props) {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    for (const key of [
-      'linkedin',
-      'github',
-      'twitter',
-      'dribbble',
-      'behance',
-    ] as const) {
-      const err = fieldError(key, form[key]);
+    for (const [key, value] of Object.entries(form)) {
+      const err = fieldError(key, value);
       if (err) e[key] = err;
     }
     custom.forEach((c, idx) => {
@@ -125,6 +120,11 @@ export function LinksSection({ profile, onSave }: Props) {
   const handleSave = async () => {
     if (!validate()) return;
     setSaving(true);
+    const portfolioUrl = form.portfolio.trim();
+    const portfolio = {
+      ...profile.documents?.portfolio,
+      url: portfolioUrl ? withScheme(portfolioUrl) : undefined,
+    };
     await saveSection(
       saveDraft,
       {
@@ -139,6 +139,11 @@ export function LinksSection({ profile, onSave }: Props) {
           dribbble: form.dribbble.trim() ? withScheme(form.dribbble.trim()) : undefined,
           behance: form.behance.trim() ? withScheme(form.behance.trim()) : undefined,
         },
+        documents: {
+          ...profile.documents,
+          cv: profile.documents?.cv ?? {},
+          portfolio: portfolio.url || portfolio.file ? portfolio : undefined,
+        },
       },
       showToast,
       feedback.profileSaved,
@@ -148,6 +153,7 @@ export function LinksSection({ profile, onSave }: Props) {
 
   const placeholders = {
     linkedin: 'https://www.linkedin.com/in/johnsmith',
+    portfolio: 'https://yourportfolio.com',
     github: 'https://github.com/you',
     twitter: 'https://x.com/you',
     dribbble: 'https://dribbble.com/you',
@@ -176,6 +182,7 @@ export function LinksSection({ profile, onSave }: Props) {
         scope="links"
         renderers={{
           linkedin: (field) => renderLink('linkedin', field),
+          portfolio: (field) => renderLink('portfolio', field),
           github: (field) => renderLink('github', field),
           twitter: (field) => renderLink('twitter', field),
           dribbble: (field) => renderLink('dribbble', field),

@@ -120,7 +120,8 @@ function hasProfileLink(profile: Partial<Profile>): boolean {
             ? isLinkedInUrl(links[key] ?? '')
             : isValidProfileUrl(links[key] ?? ''),
       )) ||
-    (links?.custom ?? []).some((link) => !!link.label.trim() && isValidProfileUrl(link.url))
+    (links?.custom ?? []).some((link) => !!link.label.trim() && isValidProfileUrl(link.url)) ||
+    isValidProfileUrl(profile.documents?.portfolio?.url ?? '')
   );
 }
 

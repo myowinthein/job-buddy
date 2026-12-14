@@ -21,8 +21,15 @@ export function readProfilePath(value: unknown, path: string): unknown {
       value,
     );
 }
-const sectionFor = (path: string): ProfileSectionId =>
-  (path.startsWith('professional.') ? 'workHistory' : path.split('.')[0]) as ProfileSectionId;
+function sectionFor(scope: ProfileFieldScope): ProfileSectionId {
+  switch (scope) {
+    case 'workEntry': return 'workHistory';
+    case 'customLink': return 'links';
+    case 'currentSalary':
+    case 'expectedSalary': return 'salary';
+    default: return scope;
+  }
+}
 const sectionIndex = (id: ProfileSectionId) =>
   PROFILE_SECTION_DEFINITIONS.findIndex((section) => section.id === id);
 export const profileSectionLabel = (id: string): string | undefined =>
@@ -46,7 +53,7 @@ export function profileFieldMetadata(path: string) {
     if (field.paths.some((candidate) => candidate === template) || choice)
       return {
         ...definition,
-        section: sectionFor(field.paths[0]),
+        section: sectionFor(definition.scope),
         label: choice?.label ?? field.inputLabel ?? field.label,
         template,
         index: Number(path.match(/\.(\d+)(?:\.|$)/)?.[1] ?? 0),
@@ -75,7 +82,7 @@ export function profileReviewMetadata(
         };
     }
   }
-  if (/^documents\.(cv|coverLetter|portfolio)\.file$/.test(path)) {
+  if (/^documents\.(cv|coverLetter)\.file$/.test(path)) {
     const definition = profileReviewMetadata(path.replace(/\.file$/, '.url'))!;
     const field = profileFieldMetadata(path.replace(/\.file$/, '.url'))!.field;
     return { ...definition, label: `${field.label} file`, order: definition.order + 0.1 };
@@ -83,7 +90,9 @@ export function profileReviewMetadata(
   const metadata = profileFieldMetadata(path);
   return (
     metadata && {
-      label: metadata.scope === 'documents' ? `${metadata.field.label} URL` : metadata.label,
+      label: metadata.scope === 'documents' && path.endsWith('.url')
+        ? `${metadata.field.label} URL`
+        : metadata.label,
       section: metadata.section,
       order: sectionIndex(metadata.section) * 1000 + metadata.position,
     }
@@ -117,13 +126,13 @@ function collectionTarget(
   index: number,
   field: CatalogField,
 ): ProfileInputTarget {
-  const section = sectionFor(field.paths[0]);
+  const section = sectionFor(scope);
   return {
     id: field.inputId!.replaceAll('$', String(index)),
     ...(['workEntry', 'education', 'workAuthorization', 'expectedSalary'].includes(scope)
       ? { cardId: `entry-${section}-${index}` }
       : {}),
-    ...(field.paths[0].includes('$')
+    ...(field.paths[0]?.includes('$')
       ? {
           fallbackId:
             scope === 'customLink'
@@ -152,7 +161,8 @@ export function catalogProfileTarget(
 ): { section: ProfileSectionId; target: ProfileInputTarget } | null {
   path = canonicalProfilePath(path);
   if (path === 'derived.fullName') path = 'personal.firstName';
-  if (/^documents\.(cv|coverLetter|portfolio)\.file/.test(path)) path = path.replace(/\.file.*$/, '.url');
+  if (/^documents\.(cv|coverLetter)\.file/.test(path)) path = path.replace(/\.file.*$/, '.url');
+  if (path.startsWith('documents.portfolio.file.')) path = 'documents.portfolio.file';
   if (path.startsWith('professional.noticePeriod')) {
     return {
       section: 'workHistory',
@@ -216,7 +226,7 @@ export function catalogFieldIdByLabel(section: string, label: string): string | 
     (item) =>
       item.field.label === label &&
       item.field.paths.length &&
-      sectionFor(item.field.paths[0]) === section,
+      sectionFor(item.scope) === section,
   )?.field.paths[0];
 }
 

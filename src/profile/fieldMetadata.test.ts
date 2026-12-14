@@ -17,6 +17,8 @@ it.each([
   ['education.1.grade', 'education', 'field-education-1-grade'],
   ['education.1.description', 'education', 'field-education-1-description'],
   ['links.custom.1.url', 'links', 'field-customLink-1-url'],
+  ['documents.portfolio.url', 'links', 'field-portfolio'],
+  ['documents.portfolio.file', 'documents', 'field-portfolio-file'],
 ])('targets the actual catalog input for %s', (path, section, id) => {
   expect(catalogProfileTarget(settingsReviewProfile(), path)).toMatchObject({
     section,
@@ -38,6 +40,12 @@ it('uses editor order and names for empty data and aggregate review rows', () =>
   expect(catalogProfileFieldName('personal.nickname')).toBe('Personal → Preferred name');
   expect(profileReviewMetadata('education[1].fieldOfStudy')?.label).toBe('Field of Study');
   expect(profileEntryFields('links.custom').map((field) => field.id)).toEqual(['label', 'url']);
+  expect(profileReviewMetadata('documents.portfolio.url')).toMatchObject({
+    section: 'links', label: 'Portfolio Website',
+  });
+  expect(profileReviewMetadata('documents.portfolio.file')).toMatchObject({
+    section: 'documents', label: 'Portfolio file',
+  });
 });
 
 it.each([

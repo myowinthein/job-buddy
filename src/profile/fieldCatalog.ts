@@ -438,6 +438,7 @@ export const PROFILE_FIELD_LAYOUTS = {
   ],
   links: [
     field('linkedin', 'LinkedIn', 'links.linkedin'),
+    field('portfolio', 'Portfolio Website', 'documents.portfolio.url'),
     field('github', 'GitHub', 'links.github'),
     field('twitter', 'X / Twitter', 'links.twitter'),
     field('dribbble', 'Dribbble', 'links.dribbble'),
@@ -461,11 +462,11 @@ export const PROFILE_FIELD_LAYOUTS = {
       inputLabel: 'Document URL',
       picker: [{ path: 'documents.coverLetter.url' }, { path: 'documents.coverLetter.file', label: 'File' }],
     }),
-    field('portfolio', 'Portfolio', 'documents.portfolio.url', {
-      pickerGroup: {},
-      inputLabel: 'Document URL',
-      picker: [{ path: 'documents.portfolio.url' }, { path: 'documents.portfolio.file', label: 'File' }],
-    }),
+    {
+      ...slot('portfolio', 'Portfolio file'),
+      inputId: 'field-portfolio-file',
+      picker: [{ path: 'documents.portfolio.file' }],
+    },
   ],
   salary: [
     slot('expected', 'Expected Salary', {

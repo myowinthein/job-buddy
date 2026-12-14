@@ -68,9 +68,39 @@ const EDITOR_KEYS: Partial<Record<SectionId, (keyof Profile)[]>> = {
   workHistory: ['workHistory', 'professional'],
   education: ['education'],
   languages: ['languages'],
-  links: ['links'],
+  links: ['links', 'documents'],
   documents: ['documents'],
 };
+
+function editorValue(profile: Partial<Profile> | null, key: keyof Profile, section: SectionId) {
+  if (key !== 'documents') return profile?.[key];
+  const documents = profile?.documents;
+  if (section === 'links') return documents?.portfolio?.url;
+  if (section === 'documents') {
+    return {
+      cv: documents?.cv,
+      coverLetter: documents?.coverLetter,
+      portfolioFile: documents?.portfolio?.file,
+    };
+  }
+  return documents;
+}
+
+function mergeDocumentEdits(
+  section: 'links' | 'documents',
+  edits: Profile['documents'],
+  latest?: Profile['documents'],
+): Profile['documents'] {
+  // The file and website are edited independently but share their saved location.
+  const attachments = section === 'links' ? latest : edits;
+  const file = attachments?.portfolio?.file;
+  const url = (section === 'links' ? edits : latest)?.portfolio?.url;
+  return {
+    cv: attachments?.cv ?? {},
+    coverLetter: attachments?.coverLetter,
+    portfolio: url || file ? { url, file } : undefined,
+  };
+}
 
 // ── UI state persistence keys (sessionStorage) ───────────────────────────────
 const UI_SECTION_KEY  = 'jb:ui:section';
@@ -476,11 +506,13 @@ function App() {
         if (
           typeof update !== 'function' &&
           (latest?.id !== editorProfile.id ||
-            (Object.keys(update) as (keyof Profile)[]).some(
-              (key) =>
-                !equalJsonValues(latest?.[key], editorProfile[key]) &&
-                !equalJsonValues(latest?.[key], update[key]),
-            ))
+            (Object.keys(update) as (keyof Profile)[]).some((key) => {
+              const saved = editorValue(latest, key, activeSection);
+              return (
+                !equalJsonValues(saved, editorValue(editorProfile, key, activeSection)) &&
+                !equalJsonValues(saved, editorValue(update, key, activeSection))
+              );
+            }))
         ) {
           setProfileRecovery({
             original: editorProfile,
@@ -490,7 +522,17 @@ function App() {
           throw new ReportedSaveError('Profile changed in another tab');
         }
         const base = latest ?? (typeof update === 'function' ? {} : profile);
-        const updates = typeof update === 'function' ? update(base) : update;
+        let updates = typeof update === 'function' ? update(base) : update;
+        if (
+          typeof update !== 'function' &&
+          update.documents &&
+          (activeSection === 'links' || activeSection === 'documents')
+        ) {
+          updates = {
+            ...updates,
+            documents: mergeDocumentEdits(activeSection, update.documents, base.documents),
+          };
+        }
         const merged = { ...base, ...updates, id: base.id || crypto.randomUUID() } as Profile;
         let synced: Profile = merged;
         try {
@@ -566,7 +608,10 @@ function App() {
     if (
       keys &&
       (editorProfile.id !== profile.id ||
-        keys.some((key) => !equalJsonValues(editorProfile[key], profile[key])))
+        keys.some((key) => !equalJsonValues(
+          editorValue(editorProfile, key, activeSection),
+          editorValue(profile, key, activeSection),
+        )))
     )
       setSectionSeq((value) => value + 1);
     setEditorProfile(profile);

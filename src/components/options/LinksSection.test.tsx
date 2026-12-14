@@ -16,6 +16,29 @@ function renderSection(profile: Partial<Profile>, onSave = vi.fn().mockResolvedV
   return { onSave };
 }
 
+it('shows the saved portfolio website below LinkedIn and can clear it without removing the file', () => {
+  const url = 'https://saved-portfolio.example';
+  const file = { name: 'portfolio.pdf', size: 9, base64: 'JVBERi0xLjcK' };
+  const { onSave } = renderSection({ documents: { cv: {}, portfolio: { url, file } } });
+  const website = screen.getByRole('textbox', { name: 'Portfolio Website' }) as HTMLInputElement;
+  expect(screen.getAllByRole('textbox').slice(0, 2)).toEqual([
+    screen.getByRole('textbox', { name: 'LinkedIn' }), website,
+  ]);
+  expect(website.value).toBe(url);
+  expect(website.placeholder).toBe('https://yourportfolio.com');
+
+  fireEvent.change(website, { target: { value: 'not a website' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByText('Enter a valid URL')).toBeTruthy();
+  expect(onSave).not.toHaveBeenCalled();
+
+  fireEvent.change(website, { target: { value: '' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+    documents: { cv: {}, portfolio: { url: undefined, file } },
+  }));
+});
+
 describe('LinksSection — LinkedIn validation', () => {
   it('can save links without a LinkedIn URL', () => {
     const { onSave } = renderSection({ links: { linkedin: '' } });

@@ -48,6 +48,44 @@ function expandEntries() {
   Array.from(document.querySelectorAll<HTMLButtonElement>('[data-entry-toggle][aria-expanded="false"]')).forEach((button) => fireEvent.click(button));
 }
 
+it('preserves concurrent changes across the portfolio website and file editors', async () => {
+  const profile = settingsReviewProfile();
+  const initialPortfolio = profile.documents.portfolio!;
+  const file = { ...initialPortfolio.file!, name: 'replacement-portfolio.pdf' };
+  sessionStorage.setItem('jb:ui:section', 'links');
+  render(<ToastProvider><App /></ToastProvider>);
+
+  const website = await screen.findByRole('textbox', { name: 'Portfolio Website' });
+  fireEvent.change(website, { target: { value: 'new-portfolio.example' } });
+  await act(async () => {
+    await saveProfile({
+      ...profile,
+      documents: { ...profile.documents, portfolio: { ...initialPortfolio, file } },
+    });
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText('Profile saved.');
+  const saved = (await getProfile())!;
+  expect(saved.documents.portfolio).toEqual({ url: 'https://new-portfolio.example', file });
+
+  await waitFor(() => expect(screen.queryByText('Unsaved changes')).toBeNull());
+  fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
+  const portfolio = within(await screen.findByRole('region', { name: 'Portfolio file' }));
+  expect(portfolio.getByText(file.name)).toBeTruthy();
+  fireEvent.click(portfolio.getByRole('button', { name: 'Remove file' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  const latestUrl = 'https://another-portfolio.example';
+  await act(async () => {
+    await saveProfile({
+      ...saved,
+      documents: { ...saved.documents, portfolio: { url: latestUrl, file } },
+    });
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(async () => expect((await getProfile())?.documents.portfolio).toEqual({ url: latestUrl }));
+  expect(screen.queryByRole('dialog', { name: 'Review Unsaved Changes' })).toBeNull();
+});
+
 it('exports every saved field, resets immediately, and restores the downloaded JSON into all nine editors', async () => {
   const profile = settingsReviewProfile();
   profile.derived = calculateDerivedFields(profile);
@@ -197,6 +235,7 @@ it('exports every saved field, resets immediately, and restores the downloaded J
   fireEvent.click(screen.getByRole('button', { name: 'Links' }));
   for (const key of ['linkedin', 'github', 'twitter', 'dribbble', 'behance'] as const)
     expect(value(`field-${key}`)).toBe(profile.links[key]);
+  expect(value('field-portfolio')).toBe(profile.documents.portfolio!.url);
   for (const row of profile.links.custom!) {
     expect(screen.getByDisplayValue(row.label)).toBeTruthy();
     expect(screen.getByDisplayValue(row.url)).toBeTruthy();
@@ -204,7 +243,7 @@ it('exports every saved field, resets immediately, and restores the downloaded J
 
   fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
   expect(value('field-cv')).toBe(profile.documents.cv.url);
-  expect(value('field-portfolio')).toBe(profile.documents.portfolio!.url);
+  expect(screen.queryByRole('textbox', { name: 'Portfolio Website' })).toBeNull();
   expect(screen.getByText('sample-portfolio.pdf')).toBeTruthy();
   expect(screen.getByText('sample-cv.pdf')).toBeTruthy();
   fireEvent.click(screen.getByText('Cover letter', { selector: 'summary span' }));
