@@ -135,6 +135,26 @@ describe('validateImportedProfile', () => {
     expect(result.sanitized.salary?.current?.amount).toBe(50000);
   });
 
+  it('normalizes imported salary countries independently of currency and reports invalid countries', () => {
+    const result = validateImportedProfile({
+      salary: {
+        current: { amount: 70000, currency: 'USD', country: ' germany ', period: 'annual' },
+        expected: [
+          { amount: 65000, currency: 'EUR', country: 'nl', period: 'annual' },
+          { amount: 62000, currency: 'EUR', country: 'unknown', period: 'annual' },
+        ],
+      },
+    });
+    expect(result.sanitized.salary).toEqual({
+      current: { amount: 70000, currency: 'USD', country: 'DE', period: 'annual' },
+      expected: [
+        { amount: 65000, currency: 'EUR', country: 'NL', period: 'annual' },
+        { amount: 62000, currency: 'EUR', period: 'annual' },
+      ],
+    });
+    expect(result.invalidFields).toContainEqual(expect.objectContaining({ path: 'salary.expected[1].country' }));
+  });
+
   it('rejects salary with invalid currency code', () => {
     const result = validateImportedProfile({
       salary: { current: { amount: 50000, currency: 'us' } },

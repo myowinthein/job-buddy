@@ -116,6 +116,7 @@ ${hyperlinksSection}Rules:
 - phone: split calling code from local number; infer country from context if needed
 - language proficiency: infer from context ("mother tongue" → native_bilingual, "fluent" → full_professional, "conversational" → professional_working)
 - salary.expected: always return empty array []
+- salary.current.country: only extract the current job's country when the resume explicitly connects it to the stated current pay. Never infer it from the currency or from the person's address. Otherwise return null.
 - salary.current is optional; return null when current pay is not stated. If present, salary.current.period is a required field, "monthly" or "annual"; if resume says "per month" / "p.m." / "/mo" → monthly, if "per annum" / "p.a." / "/year" → annual; default to "monthly" if unclear
 - Do not include id, derived, uploaded files, CV or cover letter data. Under documents, extract only portfolio.url.
 - Return valid JSON only

@@ -178,12 +178,11 @@ function salaryFields<const Prefix extends 'current' | 'expected.$'>(prefix: Pre
             { path: `salary.${prefix}.amount` },
           ],
         }),
-        field('currency', 'Currency', `salary.${prefix}.currency`),
         field('period', 'Period', `salary.${prefix}.period`),
+        field('country', prefix === 'current' ? 'Job country' : 'Target country', `salary.${prefix}.country`),
+        field('currency', 'Currency', `salary.${prefix}.currency`),
       ],
-      prefix === 'current'
-        ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-x-4'
-        : 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-x-4',
+      'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-x-4',
       {
         pickerGroup: {
           label: prefix === 'current' ? 'Current Salary' : 'Expected Salary',
@@ -499,8 +498,6 @@ type RegisteredPaths = FieldsFor<ProfileFieldScope>['paths'][number];
 // Stored metadata and legacy context have no editable input of their own.
 export const PROFILE_NON_EDITOR_PATHS = [
   'id',
-  'salary.current.country',
-  'salary.expected.$.country',
   'documents.cv.file.name',
   'documents.cv.file.size',
   'documents.cv.file.base64',
@@ -533,8 +530,6 @@ const COMPATIBILITY_MAPPING_CHOICES: readonly PickerChoice[] = [
   { path: 'workAuthorization' },
   { path: 'languages.formatted', learnDisplay: true },
   { path: 'salary.expected.formatted' },
-  { path: 'salary.current.country' },
-  { path: 'salary.expected.$.country' },
   { path: 'documents.cv.file' },
   { path: 'derived.currentTitle' },
   { path: 'derived.currentCompany' },

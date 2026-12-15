@@ -44,7 +44,7 @@ const PREVIEW_OPTIONS: Record<string, readonly { value: string; label: string }[
 
 function previewValue(row: OptionRow): string {
   const path = row.fieldPath.replace(/\.\d+(?=\.|$)/g, '.$');
-  if (path === 'workAuthorization.$.country')
+  if (['workAuthorization.$.country', 'salary.current.country', 'salary.expected.$.country'].includes(path))
     return findCountryByNameOrCode(row.value)?.name ?? row.value;
   return PREVIEW_OPTIONS[path]?.find((option) => option.value === row.value)?.label ?? row.value;
 }

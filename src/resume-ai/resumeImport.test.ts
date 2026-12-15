@@ -82,6 +82,20 @@ describe('validated resume data', () => {
     });
   });
 
+  it('keeps the saved job country when a resume repeats the same pay without a country', () => {
+    const salary = { amount: 60000, currency: 'EUR', period: 'annual' as const };
+    const current = { salary: { current: { ...salary, country: 'DE' }, expected: [] } };
+    const same = validateResumeProfile({ salary: { current: salary } });
+    expect(resumeChanges(current, same).find((change) => change.id === 'salary.current')?.status)
+      .toBe('unchanged');
+
+    const relocated = validateResumeProfile({ salary: { current: { ...salary, country: 'Netherlands' } } });
+    const changes = resumeChanges(current, relocated);
+    expect(changes.find((change) => change.id === 'salary.current')?.displaySuggested)
+      .toContain('Netherlands');
+    expect(applyReviewedResumeChanges(current, changes).salary?.current?.country).toBe('NL');
+  });
+
   it('preserves repository, ambiguous account, and unrelated custom links', () => {
     const custom = [
       { label: 'GitHub', url: 'https://github.com/test/project' },

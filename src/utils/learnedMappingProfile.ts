@@ -55,12 +55,22 @@ export function rebaseLearnedMappings(
           .filter((i) => i >= 0);
         if (exact.length === 1) index = exact[0];
         else if (!exact.length && family === 'salary.expected') {
-          const matches = after
-            .map((row, i) =>
-              ['currency', 'country', 'period'].every((key) => row[key] === original[key]) ? i : -1,
-            )
-            .filter((i) => i >= 0);
-          if (matches.length === 1) index = matches[0];
+          const sameMarket = (row: typeof original) =>
+            ['currency', 'country', 'period'].every((key) => row[key] === original[key]);
+          if (before.filter(sameMarket).length === 1) {
+            const matches = after.flatMap((row, i) => sameMarket(row) ? [i] : []);
+            if (matches.length === 1) index = matches[0];
+          }
+          if (!original.country) {
+            // A country can now be supplied on an existing currency-only row.
+            // Reuse its mappings only when the saved pay identifies both rows.
+            const samePay = (row: typeof original) =>
+              ['amount', 'currency', 'period'].every((key) => row[key] === original[key]);
+            const candidates = after.flatMap((row, i) => samePay(row) ? [i] : []);
+            if (candidates.length === 1 && before.filter(samePay).length === 1)
+              index = candidates[0];
+            else if (candidates.length > 1) index = -1;
+          }
         } else if (!exact.length) {
           index = matchedEntryIndex(
             family === 'links.custom' ? 'customLinks' : family,

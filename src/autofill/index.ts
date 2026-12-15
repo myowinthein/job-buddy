@@ -1,5 +1,5 @@
 import { hasFileAttachment } from './fileAttachment';
-import { resolveRuleValue, ruleValuePath } from './ruleValue';
+import { ambiguousSalaryMatch, resolveRuleValue, ruleValuePath } from './ruleValue';
 import { observeFileImport } from './fileImportReadiness';
 import { resolveProfileDocumentFile } from './resolver';
 import { countryName } from '../data/countries';
@@ -323,7 +323,7 @@ function runSilentRefill(): Promise<void> {
       for (const entry of entries) {
         if (!isActive()) return;
         if (!noData.entries.includes(entry)) continue;
-        const { element, fieldPath } = entry;
+        const { element } = entry;
         if (entry.identity !== aiQuestionIdentity(element)) {
           noData.keepWhere((item) => item !== entry);
           clearElementHighlight(element);
@@ -333,7 +333,20 @@ function runSilentRefill(): Promise<void> {
           noData.keepWhere((item) => item !== entry);
           continue;
         }
-        const value = resolveRuleValue(profile, fieldPath, extractSignals(element));
+        const signals = extractSignals(element);
+        const pinned = entry.pinnedSalaryEntry;
+        if (pinned === null) continue;
+        let fieldPath = entry.fieldPath;
+        if (pinned) {
+          const rows = (profile.salary?.expected ?? []).flatMap((salary, i) =>
+            salary.country === pinned.country && salary.currency === pinned.currency &&
+            salary.period === pinned.period ? [i] : [],
+          );
+          if (rows.length !== 1) continue;
+          fieldPath = fieldPath.replace(/^salary\.expected\.\d+\./, `salary.expected.${rows[0]}.`);
+        }
+        fieldPath = ruleValuePath(profile, fieldPath, signals, !!pinned);
+        const value = resolveRuleValue(profile, fieldPath, signals, undefined, !!pinned);
         if (!value) continue;
         if (!sessionElements.includes(element)) sessionElements.push(element);
         writingElements.add(element);
@@ -355,6 +368,7 @@ function runSilentRefill(): Promise<void> {
         applyHighlight(element, confidence);
         const record = records.byElement.get(element);
         if (record) {
+          record.rule.profilePath = fieldPath;
           record.rule.outcome = 'filled';
           record.rule.confidence = confidence;
           record.outcome = green ? 'high_confidence' : 'review';
@@ -758,8 +772,9 @@ async function fillMatch(
     match.value = null;
     match.ruleBlocked = true;
   } else if (match.fieldPath) {
-    match.fieldPath = ruleValuePath(profile, match.fieldPath, signals);
-    match.value = resolveRuleValue(profile, match.fieldPath, signals, match.value) || null;
+    const pinnedSalaryEntry = match.learnedScope === 'entry';
+    match.fieldPath = ruleValuePath(profile, match.fieldPath, signals, pinnedSalaryEntry);
+    match.value = resolveRuleValue(profile, match.fieldPath, signals, match.value, pinnedSalaryEntry) || null;
   }
   Object.assign(record.rule, {
     layer: match.matchLayer,
@@ -906,6 +921,12 @@ async function fillMatch(
   } else {
     record.rule.outcome = 'missing_data';
     record.outcome = 'missing_data';
+    const ambiguousSalary = match.fieldPath && match.learnedScope !== 'entry' &&
+      ambiguousSalaryMatch(profile, match.fieldPath, signals);
+    if (ambiguousSalary) {
+      delete record.rule.profilePath;
+      record.reason = 'ambiguous_salary';
+    }
     // confidence >= 0.60 but profile value is empty — nothing to write.
     // Mark the missing value with a neutral tint, using the same opacity as other statuses.
     applyMissingDataHighlight(element);
@@ -918,13 +939,19 @@ async function fillMatch(
       // "no signal matched" branch leaves it null, and that takes the
       // lowConfidence path above), but check explicitly for type safety.
       if (match.fieldPath) {
+        const pinnedIndex = match.learnedScope === 'entry'
+          ? /^salary\.expected\.(\d+)\./.exec(match.fieldPath)?.[1]
+          : undefined;
         noData.add({
           element,
           fieldPath: match.fieldPath,
           confidence: match.confidence,
           identity: aiQuestionIdentity(element),
+          ...(pinnedIndex !== undefined && {
+            pinnedSalaryEntry: profile.salary?.expected?.[Number(pinnedIndex)] ?? null,
+          }),
         });
-        addTextCandidate('noData');
+        if (!ambiguousSalary) addTextCandidate('noData');
       }
     }
   }

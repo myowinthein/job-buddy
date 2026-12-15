@@ -9,9 +9,10 @@ import { normalize } from './normalizer';
 import { questionText, visibleQuestion } from './ruleContext';
 import { menuSelect } from './menuSelect';
 import { resolveProfileValue } from './resolver';
-import { CURRENCIES } from '../data/currencies';
+import { findCurrency } from '../data/currencies';
 import { COUNTRIES, countryName } from '../data/countries';
 import { groupThousands, withCurrency } from '../utils/dateFormat';
+import { salaryQuestionFamily } from './questionSemantics';
 
 /** Format an identified profile value for this question, without inventing missing data. */
 export function resolveRuleValue(
@@ -19,6 +20,7 @@ export function resolveRuleValue(
   path: string,
   signals: FieldSignals,
   fallback?: string | null,
+  pinnedSalaryEntry = false,
 ): string {
   const element = signals.element;
   const text = questionText(signals);
@@ -126,46 +128,28 @@ export function resolveRuleValue(
       return answer ? 'Yes' : 'No';
     return authorized ? 'Yes, authorized to work' : 'Requires sponsorship';
   }
-  const expected = path.match(/^salary\.expected\.(\d+)\.(?:formatted|amount)$/);
-  if (expected || /^salary\.current\.(?:formatted|amount)$/.test(path)) {
-    let entry: CurrentSalary | ExpectedSalaryEntry | undefined = expected
-      ? profile.salary?.expected?.[Number(expected[1])]
-      : profile.salary?.current;
-    const constraints = salaryConstraints(text);
-    if (constraints.unsupported) return '';
-    const requestedCurrencies = constraints.currencies;
-    if (requestedCurrencies.length > 1) return '';
-    if (requestedCurrencies.length === 1 && entry?.currency !== requestedCurrencies[0]) {
-      entry = expected
-        ? profile.salary?.expected?.find((item) => item.currency === requestedCurrencies[0])
-        : undefined;
+  const salary = SALARY_PATH.exec(path);
+  if (salary) {
+    const [, family, index, field] = salary;
+    const entry = salaryForQuestion(
+      profile, family === 'current', Number(index), signals, field, pinnedSalaryEntry,
+    );
+    if (!entry) return '';
+    if (field === 'currency') return entry.currency ?? '';
+    if (field === 'period') {
+      const qualifier = localSalaryAmountQuestion(signals, family === 'current' ? 'current' : 'expected');
+      const { annual, monthly } = salaryConstraints(qualifier);
+      return annual === monthly ? entry.period : annual ? 'annual' : 'monthly';
     }
-    if (!entry?.amount) return '';
-    if (
-      constraints.dollar &&
-      ![
-        'USD',
-        'CAD',
-        'AUD',
-        'NZD',
-        'SGD',
-        'HKD',
-        'BND',
-        'MXN',
-        'ARS',
-        'CLP',
-        'COP',
-        'TWD',
-      ].includes(entry.currency ?? '')
-    )
-      return '';
-    if (constraints.yen && !['JPY', 'CNY'].includes(entry.currency ?? '')) return '';
-    const { annual, monthly } = constraints;
-    if (annual && monthly) return '';
-    let amount = entry.amount;
-    if (annual && entry.period === 'monthly') amount *= 12;
-    if (monthly && entry.period === 'annual') amount /= 12;
-    amount = Math.round(amount * 100) / 100;
+    if (field === 'country') {
+      const code = entry.country ?? '';
+      return element instanceof HTMLSelectElement &&
+        [...element.options].some((option) => option.value.toUpperCase() === code)
+        ? code
+        : countryName(code);
+    }
+    const amount = salaryAmount(entry, salaryConstraints(text));
+    if (amount === undefined) return '';
     if (signals.type === 'number' || salaryCurrencySibling(signals)) return String(amount);
     return withCurrency(groupThousands(String(amount)), entry.currency);
   }
@@ -225,18 +209,123 @@ export function resolveRuleValue(
 }
 
 /** Keep the source path aligned with the question's representation and currency. */
-export function ruleValuePath(profile: Profile, path: string, signals: FieldSignals): string {
+export function ruleValuePath(profile: Profile, path: string, signals: FieldSignals, pinnedSalaryEntry = false): string {
   if (headlineQuestion(signals) && ['professional.summary', 'derived.currentTitle'].includes(path))
     return headlinePath(profile);
   if (isAvailabilityPath(path)) return availabilityPath(path, signals);
-  const expected = path.match(/^salary\.expected\.(\d+)\.(formatted|amount)$/);
-  if (!expected) return path;
-  const currencies = salaryConstraints(questionText(signals)).currencies;
-  if (currencies.length !== 1) return path;
-  if (profile.salary?.expected?.[Number(expected[1])]?.currency === currencies[0]) return path;
-  const index =
-    profile.salary?.expected?.findIndex((entry) => entry.currency === currencies[0]) ?? -1;
-  return index >= 0 ? `salary.expected.${index}.${expected[2]}` : path;
+  const expected = SALARY_PATH.exec(path);
+  if (!expected?.[2] || pinnedSalaryEntry) return path;
+  const entry = salaryForQuestion(profile, false, Number(expected[2]), signals, expected[3]);
+  const index = entry ? profile.salary?.expected?.indexOf(entry) ?? -1 : -1;
+  return index >= 0 ? `salary.expected.${index}.${expected[3]}` : path;
+}
+
+const SALARY_PATH = /^salary\.(?:(current)|expected\.(\d+))\.(amount|formatted|country|currency|period)$/;
+const DOLLAR_CURRENCIES = new Set(['USD', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'BND', 'MXN', 'ARS', 'CLP', 'COP', 'TWD']);
+
+function salaryAmount(entry: ExpectedSalaryEntry, constraints: ReturnType<typeof salaryConstraints>): number | undefined {
+  if (!entry.amount || (constraints.annual && constraints.monthly)) return undefined;
+  let amount = entry.amount;
+  if (constraints.annual && entry.period === 'monthly') amount *= 12;
+  if (constraints.monthly && entry.period === 'annual') amount /= 12;
+  const rounded = Math.round(amount * 100) / 100;
+  return Number.isFinite(rounded) ? rounded : undefined;
+}
+
+function salaryForQuestion(
+  profile: Profile,
+  current: boolean,
+  preferredIndex: number,
+  signals: FieldSignals,
+  component = 'amount',
+  pinned = false,
+): CurrentSalary | ExpectedSalaryEntry | null | undefined {
+  const amountQuestion = /^(country|currency|period)$/.test(component)
+    ? localSalaryAmountQuestion(signals, current ? 'current' : 'expected')
+    : '';
+  const constraints = salaryConstraints(`${questionText(signals)} ${amountQuestion}`);
+  // Only the question itself can identify the salary market. Surrounding
+  // application copy can mention other countries, including the applicant's.
+  const countries = mentionedCountries(`${visibleQuestion(signals)} ${amountQuestion}`);
+  if (constraints.unsupported || constraints.currencies.length > 1 || countries.length > 1)
+    return undefined;
+  const country = countries[0]?.code;
+  const currency = constraints.currencies[0];
+  const currencyFits = ({ currency: saved }: ExpectedSalaryEntry) =>
+    !!saved && (!currency || saved === currency) &&
+    (!constraints.dollar || DOLLAR_CURRENCIES.has(saved)) &&
+    (!constraints.yen || saved === 'JPY' || saved === 'CNY');
+  const entries = profile.salary?.expected ?? [];
+  const preferred = current ? profile.salary?.current : entries[preferredIndex];
+  if (current || pinned)
+    return preferred && currencyFits(preferred) &&
+      (!country || preferred.country === country || (!preferred.country && (pinned || !!currency)))
+      ? preferred
+      : undefined;
+
+  let candidates = entries.filter(currencyFits);
+  let countrySpecific = !!country;
+  if (country) {
+    const local = candidates.filter((entry) => entry.country === country);
+    candidates = local.length ? local : currency ? candidates.filter((entry) => !entry.country) : [];
+  } else {
+    if (!currency && !constraints.dollar && !constraints.yen) {
+      if (!preferred || !currencyFits(preferred)) return undefined;
+      candidates = candidates.filter((entry) => entry.currency === preferred.currency);
+      // Preserve positional answers for older, currency-only rows.
+      if (!candidates.some((entry) => entry.country)) return preferred;
+    }
+    countrySpecific = candidates.some((entry) => entry.country);
+    const general = candidates.filter((entry) => !entry.country);
+    if (general.length) candidates = general;
+  }
+  const populated = candidates.filter((entry) => entry.amount);
+  if (populated.length) candidates = populated;
+  const first = candidates[0];
+  if (!first) return undefined;
+  const agree = candidates.every((entry) =>
+    entry.currency === first.currency &&
+    (component !== 'country' || entry.country === first.country) &&
+    salaryAmount(entry, constraints) === salaryAmount(first, constraints) &&
+    (constraints.annual || constraints.monthly || entry.period === first.period),
+  );
+  if (!agree && countrySpecific) return null;
+  return preferred && candidates.includes(preferred) ? preferred : first;
+}
+
+export function ambiguousSalaryMatch(profile: Profile, path: string, signals: FieldSignals): boolean {
+  const salary = SALARY_PATH.exec(path);
+  return !!salary?.[2] && salaryForQuestion(profile, false, Number(salary[2]), signals, salary[3]) === null;
+}
+
+/** AI option responses cannot bypass the salary context required for a profile path. */
+export function salaryQuestionNeedsReview(profile: Profile, signals: FieldSignals, path?: string): boolean {
+  const text = visibleQuestion(signals);
+  const family = path && SALARY_PATH.exec(path);
+  if (!family && !/\b(?:salary|compensation|pay|ctc)\b/i.test(text)) return false;
+  const current = family ? family[1] === 'current' : /\bcurrent\b/i.test(text);
+  if (!family && !current && !/\b(?:expect(?:ed|ations?)?|desired|target)\b/i.test(text)) return false;
+  const component = family?.[3];
+  const entry = salaryForQuestion(profile, current, family ? Number(family[2]) : 0, signals, component);
+  return component === 'country' || component === 'currency' || component === 'period'
+    ? !entry?.[component]
+    : !entry || salaryAmount(entry, salaryConstraints(questionText(signals))) === undefined;
+}
+
+function localSalaryAmountQuestion(signals: FieldSignals, family: 'current' | 'expected'): string {
+  const element = signals.element;
+  if (!element) return '';
+  for (let parent = composedParent(element), depth = 0;
+    parent && depth < 3 && !parent.matches('body,form,[role="form"]');
+    parent = composedParent(parent), depth++
+  ) {
+    const amounts = [...parent.querySelectorAll<HTMLElement>('input,select,textarea,[role="combobox"]')]
+      .filter((control) => control !== element && controlForm(control) === controlForm(element))
+      .map((control) => visibleQuestion(extractSignals(control)))
+      .filter((question) => salaryQuestionFamily(question) === family);
+    if (amounts.length) return amounts.length === 1 ? amounts[0] : '';
+  }
+  return '';
 }
 
 function headlineQuestion(signals: FieldSignals): boolean {
@@ -297,7 +386,7 @@ function salaryConstraints(text: string) {
     .filter(
       (token) =>
         (token === token.toUpperCase() || !ambiguousWords.has(token.toUpperCase())) &&
-        CURRENCIES.some((currency) => currency.code === token.toUpperCase()),
+        !!findCurrency(token),
     )
     .map((token) => token.toUpperCase());
   for (const [symbol, code] of [

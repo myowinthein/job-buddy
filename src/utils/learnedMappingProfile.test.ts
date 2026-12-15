@@ -57,6 +57,22 @@ it('keeps an entry-specific mapping attached through a resume reorder and atomic
   });
 });
 
+it('keeps a legacy salary mapping when its country is added, and inactivates ambiguous targets', () => {
+  const pay = { amount: 65000, currency: 'EUR', period: 'annual' as const };
+  const older = { salary: { expected: [pay] } };
+  const mapped: LearnedMappings = {
+    'example.test': { salary: { path: 'salary.expected.0.amount', scope: 'entry', count: 2 } },
+  };
+  const updated = {
+    salary: { expected: [{ ...pay, amount: 71000, country: 'NL' }, { ...pay, country: 'DE' }] },
+  };
+  expect(rebaseLearnedMappings(mapped, older, updated)['example.test'].salary)
+    .toMatchObject({ path: 'salary.expected.1.amount', count: 2 });
+  const ambiguous = { salary: { expected: [{ ...pay, country: 'NL' }, { ...pay, country: 'DE' }] } };
+  expect(rebaseLearnedMappings(mapped, older, ambiguous)['example.test'].salary)
+    .toMatchObject({ inactive: true });
+});
+
 it.each([
   'education',
   'workHistory',

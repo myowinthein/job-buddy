@@ -120,6 +120,24 @@ function setupDrive(profile = incoming() as typeof DEV_PROFILE) {
   return simulation;
 }
 
+it('restores two markets with the same currency from a reviewed Google Drive backup', async () => {
+  const salary = {
+    current: { country: 'DE', currency: 'USD', amount: 65000, period: 'annual' as const },
+    expected: [
+      { country: 'DE', currency: 'EUR', amount: 65000, period: 'annual' as const },
+      { country: 'NL', currency: 'EUR', amount: 72000, period: 'annual' as const },
+    ],
+  };
+  const remote = setupDrive({ ...DEV_PROFILE, salary });
+  await new Promise<void>((resolve) => remote.chrome.storage.local.set({ profile: DEV_PROFILE }, resolve));
+  mount();
+  fireEvent.click(await screen.findByText('Connect Google Drive'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore All' }));
+  await screen.findByText('Profile restored from Google Drive.');
+  expect((await getProfile())?.salary).toEqual(salary);
+  await waitFor(() => expect(remote.backup?.profile.salary).toEqual(salary));
+});
+
 it.each(['conflict', 'newer-count', 'local-only'] as const)(
   'reconciles %s learned mappings before Drive reports an unchanged profile current', async difference => {
     const remote = setupDrive(DEV_PROFILE);
@@ -131,7 +149,8 @@ it.each(['conflict', 'newer-count', 'local-only'] as const)(
     await new Promise<void>(resolve => remote.chrome.storage.local.set({ learnedMappings: local }, resolve));
     mount();
     fireEvent.click(await screen.findByText('Connect Google Drive'));
-    await waitFor(() => expect(remote.backup!.learnedMappings).toEqual(local));
+    // This flow awaits multiple simulated Drive reads and writes in sequence.
+    await waitFor(() => expect(remote.backup!.learnedMappings).toEqual(local), { timeout: 3000 });
     expect(await getLearnedMappings()).toEqual(local);
     await waitFor(async () => expect((await getDriveBackupState()).reviewRequired).toBe(false));
   },

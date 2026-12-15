@@ -88,6 +88,10 @@ it('preserves concurrent changes across the portfolio website and file editors',
 
 it('exports every saved field, resets immediately, and restores the downloaded JSON into all nine editors', async () => {
   const profile = settingsReviewProfile();
+  profile.salary.expected = [
+    { amount: 65000, currency: 'EUR', country: 'DE', period: 'annual' },
+    { amount: 6000, currency: 'EUR', country: 'NL', period: 'monthly' },
+  ];
   profile.derived = calculateDerivedFields(profile);
   await saveProfile(profile);
   await saveLearnedMappings(SETTINGS_REVIEW_MAPPINGS);
@@ -254,12 +258,15 @@ it('exports every saved field, resets immediately, and restores the downloaded J
   for (const toggle of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-entry-toggle][aria-expanded="false"]'))) fireEvent.click(toggle);
   expect(value('field-currentAmount')).toBe('90000');
   expect(document.getElementById('field-currentCurrency')!.textContent).toContain('USD');
+  expect(document.getElementById('field-currentCountry')!.textContent).toContain('United States');
   profile.salary.expected.forEach((row, i) => {
     expect(value(`field-expected-${i}-amount`)).toBe(String(row.amount));
     expect(document.getElementById(`field-expected-${i}-currency`)!.textContent).toContain(
       row.currency,
     );
   });
+  expect(document.getElementById('field-expected-0-country')!.textContent).toContain('Germany');
+  expect(document.getElementById('field-expected-1-country')!.textContent).toContain('Netherlands');
   expect(
     screen.getAllByRole('combobox').map((select) => (select as HTMLSelectElement).value),
   ).toEqual(['annual', 'monthly', 'annual']);

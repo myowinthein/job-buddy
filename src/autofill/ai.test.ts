@@ -91,6 +91,20 @@ beforeEach(() => {
   vi.mocked(scanCheckboxGroups).mockReturnValue([]);
 });
 
+it('does not ask AI to choose between different salary targets in the same currency', async () => {
+  const profile = {
+    ...PROFILE,
+    salary: { expected: [
+      { amount: 65000, currency: 'EUR', country: 'DE', period: 'annual' as const },
+      { amount: 72000, currency: 'EUR', country: 'NL', period: 'annual' as const },
+    ] },
+  };
+  const candidate = textCandidate('noData', 'What are your salary expectations in EUR?');
+  await runAIAutofill([candidate], profile, freshResult(), []);
+  expect(resolveFieldsWithAI).not.toHaveBeenCalled();
+  expect(fillField).not.toHaveBeenCalled();
+});
+
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 function makeSelect(

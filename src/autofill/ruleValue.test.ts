@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { RULE_PROFILE } from './ruleMatching.fixture';
 import { extractSignals } from './signals';
-import { resolveRuleValue, ruleValuePath } from './ruleValue';
+import { resolveRuleValue, ruleValuePath, salaryQuestionNeedsReview } from './ruleValue';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -107,6 +107,50 @@ it('uses an available symbol currency without converting between currencies', ()
     'salary.expected.2.formatted',
   );
   expect(resolveRuleValue(profile, 'salary.expected.0.formatted', field)).toBe('48,000 EUR');
+});
+
+const markets = {
+  ...RULE_PROFILE,
+  salary: {
+    current: { amount: 60000, country: 'DE', currency: 'USD', period: 'annual' as const },
+    expected: [
+      { amount: 65000, country: 'DE', currency: 'EUR', period: 'annual' as const },
+      { amount: 72000, country: 'NL', currency: 'EUR', period: 'annual' as const },
+    ],
+  },
+};
+
+it.each([
+  ['Expected annual salary in the Netherlands (EUR)', '72,000 EUR', 1],
+  ['Expected monthly salary in Germany', '5,416.67 EUR', 0],
+  ['Expected salary EUR', '', 0],
+  ['Expected salary', '', 0],
+  ['Expected salary in France (EUR)', '', 0],
+  ['Expected salary in Germany (USD)', '', 0],
+  ['Expected salary for Germany or Netherlands', '', 0],
+])('selects an expected salary only when the market is clear: %s', (label, value, index) => {
+  const field = signals(label);
+  const path = 'salary.expected.0.formatted';
+  expect(ruleValuePath(markets, path, field)).toBe(`salary.expected.${index}.formatted`);
+  expect(resolveRuleValue(markets, path, field)).toBe(value);
+  expect(salaryQuestionNeedsReview(markets, field, path)).toBe(!value);
+});
+
+it('uses a general EUR entry for an unspecified market but prefers a named market', () => {
+  const profile = {
+    ...markets,
+    salary: { ...markets.salary, expected: [...markets.salary.expected, { amount: 68000, currency: 'EUR', period: 'annual' as const }] },
+  };
+  const path = 'salary.expected.0.formatted';
+  expect(resolveRuleValue(profile, path, signals('Expected salary EUR'))).toBe('68,000 EUR');
+  expect(resolveRuleValue(profile, path, signals('Expected salary in Germany (EUR)'))).toBe('65,000 EUR');
+});
+
+it('keeps a verified entry-specific mapping and rejects it if the form explicitly names another market', () => {
+  const path = 'salary.expected.1.formatted';
+  expect(resolveRuleValue(markets, path, signals('Expected salary EUR'), undefined, true)).toBe('72,000 EUR');
+  expect(resolveRuleValue(markets, path, signals('Expected salary in Germany'), undefined, true)).toBe('');
+  expect(resolveRuleValue(markets, 'salary.current.amount', signals('Current salary in Germany (USD)'))).toBe('60,000 USD');
 });
 it.each([
   ['Year graduated', '', 'text', '2013'],

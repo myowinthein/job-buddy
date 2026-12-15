@@ -1,6 +1,9 @@
 import { feedback } from '@/src/ui/feedback';
 import { COUNTRIES, getFlag, findCountryByNameOrCode } from '@/src/data/countries';
 import type { Country } from '@/src/data/countries';
+import { countryCurrencyCodes } from '@/src/data/countryCurrencies';
+import { Check } from 'lucide-react';
+import { useId } from 'react';
 import { useSearchableDropdown } from './useSearchableDropdown';
 import { SearchableDropdown } from './SearchableDropdown';
 
@@ -10,25 +13,39 @@ interface Props {
   error?: string;
   placeholder?: string;
   id?: string;
+  showCurrencies?: boolean;
 }
 
-function filterCountries(search: string): Country[] {
-  const q = search.trim().toLowerCase();
-  if (!q) return COUNTRIES;
-  return COUNTRIES.filter(
-    (c) =>
-      c.name.toLowerCase().includes(q) ||
-      c.code.toLowerCase().includes(q),
-  );
-}
+const salaryCountries: Country[] = [
+  { code: '', name: 'No country specified', callingCode: '' },
+  ...COUNTRIES,
+];
 
-export function SearchableCountryDropdown({ value, onChange, error, placeholder = 'Select country…', id }: Props) {
+export function SearchableCountryDropdown({
+  value, onChange, error, placeholder = 'Select country…', id, showCurrencies = false,
+}: Props) {
   const selected = value ? findCountryByNameOrCode(value) : undefined;
+  const countries = showCurrencies ? salaryCountries : COUNTRIES;
+  const selectedCode = selected?.code ?? value;
+  const selectionId = useId();
+  const selectedCurrencies = countryCurrencyCodes(selectedCode).join(' / ');
 
   const dropdown = useSearchableDropdown<Country>({
-    filter: filterCountries,
+    filter: (search) => {
+      const query = search.trim().toLowerCase();
+      if (!showCurrencies)
+        return countries.filter(({ name, code }) =>
+          name.toLowerCase().includes(query) || code.toLowerCase().includes(query),
+        );
+      const terms = query.split(/\s+/);
+      return countries.filter(({ name, code }) => {
+        const currencies = countryCurrencyCodes(code).join(' ');
+        const searchable = `${name} ${code} ${currencies}`.toLowerCase();
+        return terms.every((term) => searchable.includes(term));
+      });
+    },
     onSelect: (c) => onChange(c.code),
-    findOpenIndex: () => (value ? COUNTRIES.findIndex((c) => c.code === value) : -1),
+    findOpenIndex: () => countries.findIndex((c) => c.code === selectedCode),
   });
 
   const borderCls = error
@@ -39,15 +56,26 @@ export function SearchableCountryDropdown({ value, onChange, error, placeholder 
     <SearchableDropdown
       dropdown={dropdown}
       minPanelWidth={240}
-      searchPlaceholder={feedback.countrySearchPlaceholder}
+      searchPlaceholder={showCurrencies ? 'Search country or currency…' : feedback.countrySearchPlaceholder}
       emptyText={feedback.noCountriesFound}
       getKey={(c) => c.code}
-      isSelected={(c) => c.code === value}
+      isSelected={(c) => c.code === selectedCode}
       renderRow={(c) => (
         <>
-          <span className="shrink-0 text-base">{getFlag(c.code)}</span>
-          <span className="shrink-0 w-8 text-xs text-gray-500 dark:text-gray-400 font-mono uppercase">{c.code}</span>
-          <span className="truncate">{c.name}</span>
+          {c.code && <span aria-hidden="true" className="shrink-0 text-base">{getFlag(c.code)}</span>}
+          {!showCurrencies && (
+            <span className="shrink-0 w-8 text-xs text-gray-500 dark:text-gray-400 font-mono uppercase">{c.code}</span>
+          )}
+          <span className="flex-1 truncate">{c.name}</span>
+          {showCurrencies && (
+            <>
+              <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400 font-mono">
+                {c.code && <span className="sr-only">, </span>}
+                {countryCurrencyCodes(c.code).join(' / ')}
+              </span>
+              <Check aria-hidden="true" className={`size-4 shrink-0 ${c.code === selectedCode ? '' : 'invisible'}`} />
+            </>
+          )}
         </>
       )}
       trigger={
@@ -58,14 +86,27 @@ export function SearchableCountryDropdown({ value, onChange, error, placeholder 
           className={`w-full px-3 py-2 border ${borderCls} rounded-lg text-sm text-left bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 flex items-center gap-2 min-h-[38px]`}
           aria-haspopup="listbox"
           aria-expanded={dropdown.open}
+          aria-describedby={showCurrencies ? selectionId : undefined}
         >
           {selected ? (
             <>
-              <span className="shrink-0">{getFlag(selected.code)}</span>
-              <span className="flex-1 text-gray-900 dark:text-gray-100">{selected.name}</span>
+              <span aria-hidden="true" className="shrink-0">{getFlag(selected.code)}</span>
+              <span className="flex-1 truncate text-gray-900 dark:text-gray-100">
+                {selected.name}
+              </span>
+              {showCurrencies && (
+                <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400 font-mono">
+                  {selectedCurrencies}
+                </span>
+              )}
             </>
           ) : (
             <span className="flex-1 text-gray-500 dark:text-gray-400">{value || placeholder}</span>
+          )}
+          {showCurrencies && (
+            <span className="sr-only" id={selectionId}>
+              {selected ? `${selected.name}, ${selectedCurrencies}` : 'No country specified'}
+            </span>
           )}
           <span className="text-gray-500 dark:text-gray-400 text-xs shrink-0">▾</span>
         </button>

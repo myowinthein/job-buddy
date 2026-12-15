@@ -12,6 +12,7 @@ export type MatchLayer = (typeof MATCH_LAYERS)[number];
 export const FIELD_KINDS = ['text', 'select', 'file', 'radio', 'checkbox'] as const;
 export const FILL_SOURCES = ['rules', 'ai', 'manual'] as const;
 export const FILL_REASONS = [
+  'ambiguous_salary',
   'consent',
   'existing_value',
   'fill_failed',

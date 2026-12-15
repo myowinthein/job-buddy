@@ -125,14 +125,14 @@ describe('buildPickerTree', () => {
       expect(sub?.kind).toBe('cluster');
       if (sub && 'rows' in sub) {
         expect(sub.rows.map((r) => r.fieldPath)).toEqual([
-          'salary.current.formatted', 'salary.current.amount', 'salary.current.currency',
-          'salary.current.period',
+          'salary.current.formatted', 'salary.current.amount', 'salary.current.period',
+          'salary.current.currency',
         ]);
         expect(sub.rows.some((r) => r.label === 'Amount' && r.value === '5000')).toBe(true);
       }
     });
 
-    it('adds one subgroup per expected-salary entry, named by currency', () => {
+    it('names expected-salary subgroups by country and currency when known', () => {
       const p = emptyProfile();
       p.salary.expected = [
         { amount: 100, currency: 'USD', period: 'monthly', country: 'US' },
@@ -141,7 +141,11 @@ describe('buildPickerTree', () => {
 
       const salary = getSection(p, 'salary');
       const headings = salary.items.filter((i) => 'heading' in i).map((i) => (i as { heading: string }).heading);
-      expect(headings).toEqual(['Expected Salary: USD', 'Expected Salary: GBP', 'Current Salary']);
+      expect(headings).toEqual(['Expected Salary: United States · USD', 'Expected Salary: GBP', 'Current Salary']);
+      const first = salary.items[0];
+      expect('rows' in first && first.rows).toContainEqual(expect.objectContaining({
+        label: 'Target country', fieldPath: 'salary.expected.0.country', value: 'US',
+      }));
     });
 
     it('skips an expected-salary entry with neither amount nor currency', () => {

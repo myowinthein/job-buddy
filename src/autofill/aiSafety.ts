@@ -1,4 +1,4 @@
-import { directProfileQuestion, unsupportedQuestion } from './questionSemantics';
+import { directProfileQuestion, salaryQuestionFamily, unsupportedQuestion } from './questionSemantics';
 import { proficiencyQuestion, questionLanguageCodes } from './languageChoices';
 import { findLanguage } from '../data/languages';
 import type { Profile } from '../types/profile';
@@ -14,6 +14,11 @@ import { compatibleLinkPath } from './linkPlatforms';
 export function allowedAIPath(profile: Profile, field: AIFieldPayload, path: string): boolean {
   const question = field.visibleLabel || field.label || field.placeholder || '';
   if (unsupportedQuestion(question)) return false;
+  const salaryFamily = salaryQuestionFamily(question);
+  if (salaryFamily &&
+    !(salaryFamily === 'current'
+      ? /^salary\.current\.(?:amount|formatted)$/
+      : /^salary\.expected\.\d+\.(?:amount|formatted)$/).test(path)) return false;
   if (
     field.type === 'text' &&
     directProfileQuestion(question) !== 'professional.summary' && narrativeQuestion(question)

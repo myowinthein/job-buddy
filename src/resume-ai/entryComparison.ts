@@ -93,6 +93,17 @@ export function preserveResumeEntries(
   incoming: Partial<Profile>,
 ): Partial<Profile> {
   const result = { ...incoming };
+  const currentSalary = current.salary?.current;
+  const incomingSalary = incoming.salary?.current;
+  // Keep country context for the same stated pay when a resume omits it.
+  if (
+    incoming.salary && incomingSalary && currentSalary?.country && !incomingSalary.country &&
+    incomingSalary.amount === currentSalary.amount &&
+    incomingSalary.currency === currentSalary.currency &&
+    incomingSalary.period === currentSalary.period
+  ) {
+    result.salary = { ...incoming.salary, current: { ...incomingSalary, country: currentSalary.country } };
+  }
   const merge = (section: string, existing: Entry[], suggested: Entry[]): Entry[] => {
     const used = new Set<number>();
     const entries = suggested.map((entry) => {

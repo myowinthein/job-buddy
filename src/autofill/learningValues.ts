@@ -5,6 +5,7 @@ import { calculateDerivedFields } from '../utils/derivedFields';
 import { isLearnedPath } from '../utils/learnedMappingData';
 import { flattenProfileValues, resolveProfileValue } from './resolver';
 import { mostRecentIdx } from './entryRecency';
+import { findCountryByNameOrCode } from '../data/countries';
 
 const text = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 function comparable(value: string, path: string): string {
@@ -18,6 +19,8 @@ function comparable(value: string, path: string): string {
     }
   }
   if (/\.amount$/.test(path) && /^[\d,]+(?:\.\d+)?$/.test(value)) return value.replace(/,/g, '');
+  if (/^salary\.(?:current|expected\.\d+)\.country$/.test(path))
+    return findCountryByNameOrCode(value.trim())?.code ?? text(value);
   return text(value); // Email and URL punctuation is meaningful.
 }
 

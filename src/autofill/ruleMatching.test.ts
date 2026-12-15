@@ -79,6 +79,42 @@ it.each([
   expect(result.noReview).toBe(1);
 });
 
+it('fills named EUR markets, leaves an unspecified EUR market for review, and undoes the writes', async () => {
+  const profile = {
+    ...RULE_PROFILE,
+    salary: { ...RULE_PROFILE.salary, expected: [
+      { amount: 65000, country: 'DE', currency: 'EUR', period: 'annual' as const },
+      { amount: 72000, country: 'NL', currency: 'EUR', period: 'annual' as const },
+    ] },
+  };
+  Object.defineProperty(globalThis, 'chrome', {
+    configurable: true, value: geminiSeededChrome(profile, { devProfileDisabled: true }),
+  });
+  await fill(`<form aria-label="Job application">
+    <fieldset>
+      <label>What is your expected annual salary in Germany?<input type="number" value="64000" required></label>
+      <label>Expected salary currency<select><option value="">Select</option><option value="EUR">EUR</option></select></label>
+    </fieldset>
+    <fieldset>
+      <label>Expected annual salary in the Netherlands<input type="number" required></label>
+    </fieldset>
+    <fieldset>
+      <label>Expected salary in EUR<input type="number" required></label>
+    </fieldset>
+  </form>`);
+  const fields = [...document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')];
+  expect(fields.map((field) => field.value)).toEqual(['65000', 'EUR', '72000', '']);
+  expect(fields.map((field) => field.checkValidity())).toEqual([true, true, true, false]);
+  expect(getFillLog()?.fields.map((record) => record.rule.profilePath)).toEqual([
+    'salary.expected.0.formatted', 'salary.expected.0.currency',
+    'salary.expected.1.formatted', undefined,
+  ]);
+  expect(getFillLog()?.fields[3].reason).toBe('ambiguous_salary');
+  expect(resolveFieldsWithAI).not.toHaveBeenCalled();
+  await undoAutofill();
+  expect(fields.map((field) => field.value)).toEqual(['64000', '', '', '']);
+});
+
 it.each([
   '<label>Nationality<input></label>',
   '<label>Employment type<input></label>',

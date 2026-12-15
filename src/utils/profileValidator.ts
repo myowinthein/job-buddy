@@ -226,6 +226,13 @@ function validateProfessional(
   return sp;
 }
 
+function validatedSalaryCountry(value: unknown, path: string, err: ErrFn): string | undefined {
+  if (value == null || (typeof value === 'string' && !value.trim())) return undefined;
+  const code = typeof value === 'string' ? findCountryByNameOrCode(value.trim())?.code : undefined;
+  if (!code) err(path, 'expected a recognized country');
+  return code;
+}
+
 function validateSalary(
   data: Record<string, unknown>,
   err: ErrFn,
@@ -246,7 +253,7 @@ function validateSalary(
       ss.current = {
         amount: cur.amount,
         currency: cur.currency,
-        country: typeof cur.country === 'string' ? cur.country : undefined,
+        country: validatedSalaryCountry(cur.country, 'salary.current.country', err),
         period: cur.period === 'annual' ? 'annual' : 'monthly',
       };
     } else {
@@ -269,7 +276,7 @@ function validateSalary(
           // Current shape: { country?, currency, amount?, period? }
           accepted?.(index, expected.length);
           expected.push({
-            country: typeof e.country === 'string' ? e.country : undefined,
+            country: validatedSalaryCountry(e.country, `salary.expected[${index}].country`, err),
             currency: e.currency,
             amount: typeof e.amount === 'number' ? e.amount : undefined,
             period: e.period === 'annual' ? 'annual' : 'monthly',

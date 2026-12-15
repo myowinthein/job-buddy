@@ -94,8 +94,10 @@ export function buildPickerTree(profile: Profile, includeEmpty = false): Section
           heading = entry.language ? languageName(String(entry.language)) : `Entry ${index + 1}`;
           break;
         case 'salary':
-          if (Array.isArray(source))
-            heading = `${label}: ${entry.currency || `Entry ${index + 1}`}`;
+          if (Array.isArray(source)) {
+            const market = [countryName(String(entry.country ?? '')), entry.currency].filter(Boolean).join(' · ');
+            heading = `${label}: ${market || `Entry ${index + 1}`}`;
+          }
           break;
       }
       return [

@@ -45,6 +45,12 @@ export const FIELD_DICTIONARY: Record<string, string[]> = {
   'languages.proficiency':         ['proficiency', 'fluency', 'languageproficiency', 'languagelevel', 'proficiencylevel'],
   'salary.current.amount':         ['currentsalary', 'currentctc', 'currentcompensation'],
   'salary.expected.formatted':     ['expectedsalary', 'desiredcompensation', 'expectedctc', 'desiredsalary', 'salaryexpectation'],
+  'salary.current.country':        ['currentsalarycountry', 'currentcompensationcountry'],
+  'salary.expected.country':       ['expectedsalarycountry', 'desiredsalarycountry'],
+  'salary.current.currency':       ['currentsalarycurrency', 'currentcompensationcurrency'],
+  'salary.expected.currency':      ['expectedsalarycurrency', 'desiredsalarycurrency'],
+  'salary.current.period':         ['currentsalaryperiod', 'currentcompensationperiod'],
+  'salary.expected.period':        ['expectedsalaryperiod', 'desiredsalaryperiod'],
   'professional.noticePeriod.availableDate': ['dateavailable', 'availablefrom', 'availabledate', 'earlieststartdate', 'availabletostart', 'startavailability', 'availabilitydate'],
   // Distinct from availableDate above — a "Notice Period" duration dropdown
   // needs "Immediate"/"2 Weeks"/"1 Month", not a computed calendar date.

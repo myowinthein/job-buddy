@@ -30,6 +30,8 @@ export function checkedBy(field: FillLogField): string {
   return stages.length ? 'Checked by ' + stages.join(' and ') : 'No matching stage applied';
 }
 export function fieldExplanation(field: FillLogField): string {
+  if (field.reason === 'ambiguous_salary')
+    return 'More than one saved salary entry matches this question. Review this field before submitting.';
   if (field.reason === 'consent') return 'Consent is left for you to decide.';
   if (field.reason === 'manual_clear') return 'You cleared this answer.';
   if (field.reason === 'option_unavailable')

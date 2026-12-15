@@ -1,5 +1,6 @@
 import type { Profile, SalaryPeriod } from '@/src/types/profile';
 import { withScheme } from './url';
+import { findCountryByNameOrCode } from '../data/countries';
 
 /** Canonical destination for a profile path stored by an older version. */
 export function canonicalProfilePath(path: string): string {
@@ -30,41 +31,21 @@ export function migratePortfolio<T extends Partial<Profile>>(profile: T): T {
   };
 }
 
-function isValidPeriod(p: unknown): p is SalaryPeriod {
-  return p === 'monthly' || p === 'annual';
-}
-
 function normalizeSalary(salary: Profile['salary']): Profile['salary'] {
   if (!salary) return salary;
 
-  // Current salary
-  let nextCurrent = salary.current;
-  let currentChanged = false;
-  if (salary.current && !isValidPeriod(salary.current.period)) {
-    nextCurrent = { ...salary.current, period: 'monthly' };
-    currentChanged = true;
+  function normalizeRow<T extends { country?: string; period: SalaryPeriod }>(row: T): T {
+    const country = typeof row.country === 'string'
+      ? findCountryByNameOrCode(row.country.trim())?.code
+      : undefined;
+    const period = row.period === 'annual' ? 'annual' : 'monthly';
+    return country === row.country && period === row.period ? row : { ...row, country, period };
   }
-
-  // Expected salary array
-  let nextExpected = salary.expected;
-  let expectedChanged = false;
-  if (salary.expected?.length) {
-    let anyEntryChanged = false;
-    const next = salary.expected.map((entry) => {
-      if (!isValidPeriod(entry.period)) {
-        anyEntryChanged = true;
-        return { ...entry, period: 'monthly' as SalaryPeriod };
-      }
-      return entry;
-    });
-    if (anyEntryChanged) {
-      nextExpected = next;
-      expectedChanged = true;
-    }
-  }
-
-  if (!currentChanged && !expectedChanged) return salary;
-  return { current: nextCurrent, expected: nextExpected };
+  const current = salary.current && normalizeRow(salary.current);
+  const expected = salary.expected?.map(normalizeRow);
+  if (current === salary.current && !expected?.some((row, i) => row !== salary.expected[i]))
+    return salary;
+  return { current, expected };
 }
 
 // A scheme-less stored URL (e.g. "linkedin.com/in/you") looks "filled" but

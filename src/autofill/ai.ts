@@ -8,7 +8,7 @@ import type { Profile } from '../types/profile';
 import { menuSelect } from './menuSelect';
 import type { FieldSignals } from './signals';
 import { bestLabel, extractSignals } from './signals';
-import { resolveRuleValue, ruleValuePath } from './ruleValue';
+import { resolveRuleValue, ruleValuePath, salaryQuestionNeedsReview } from './ruleValue';
 import { allowedAIPath, exactAIOption, aiQuestionIdentity, aiQuestionAllowed } from './aiSafety';
 import { sectionFamily, scopeRoot, ruleQuestionBlocked } from './ruleContext';
 import { recentEntryIndices } from './entryRecency';
@@ -91,6 +91,8 @@ export async function runAIAutofill(
 
   const eligible = (group: RadioGroup | CheckboxGroup) =>
     isChoiceGroupAvailable(group) &&
+    !salaryQuestionNeedsReview(profile, { ...extractSignals(group.options[0].element),
+      label: questionLabel(group.options[0].element) || group.groupLabel }) &&
     !ruleQuestionBlocked({ ...extractSignals(group.options[0].element),
       label: questionLabel(group.options[0].element) || group.groupLabel }) &&
     !group.isConsent &&
@@ -110,7 +112,9 @@ export async function runAIAutofill(
     | { type: 'checkbox'; group: CheckboxGroup };
 
   const candidates: Candidate[] = [
-    ...textCandidates.filter(candidate => isControlAvailable(candidate.element) && aiQuestionAllowed(candidate.element)),
+    ...textCandidates.filter(candidate =>
+      isControlAvailable(candidate.element) && aiQuestionAllowed(candidate.element) &&
+      !salaryQuestionNeedsReview(profile, candidate.signals, options.fieldRecords?.get(candidate.element)?.rule.profilePath)),
     ...radioGroups.map((g) => ({ type: 'radio' as const, group: g })),
     ...checkboxGroups.map((g) => ({ type: 'checkbox' as const, group: g })),
   ];
@@ -335,6 +339,7 @@ export async function runAIAutofill(
         } else if (resp.profilePath) {
           const signals = extractSignals(candidate.element);
           const path = ruleValuePath(profile, resp.profilePath, signals);
+          if (tracked) tracked.ai.profilePath = path;
           value = allowedAIPath(profile, field, path) ? resolveRuleValue(profile, /^workAuthorization(?:\.\d+(?:\.status)?)?$/.test(path) ? 'workAuthorization' : path, signals) : '';
           if (isSelect && value) {
             const selected = exactAIOption(field.options ?? [], value);

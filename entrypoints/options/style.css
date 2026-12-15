@@ -57,25 +57,14 @@ body {
   }
 }
 
-/* Current salary fields use 11rem columns with 1rem gaps. Keep the action above
-   the rightmost field in the first row at each column count. */
-@container profile-entry (min-width: 23rem) {
+/* Two 13rem salary fields and their 1rem gap fit at this width. */
+@container profile-entry (min-width: 27rem) {
   .profile-entry-fields-salary > .grid > [data-field-error]:first-child > [data-field-label],
   .profile-entry-fields-salary > .grid > [data-field-error]:last-child > [data-field-label] {
     padding-right: 0;
   }
 
   .profile-entry-fields-salary > .grid > [data-field-error]:nth-child(2) > [data-field-label] {
-    padding-right: 7rem;
-  }
-}
-
-@container profile-entry (min-width: 35rem) {
-  .profile-entry-fields-salary > .grid > [data-field-error]:nth-child(2) > [data-field-label] {
-    padding-right: 0;
-  }
-
-  .profile-entry-fields-salary > .grid > [data-field-error]:last-child > [data-field-label] {
     padding-right: 7rem;
   }
 }

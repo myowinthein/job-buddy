@@ -1,7 +1,8 @@
 import { feedback } from '@/src/ui/feedback';
 import { SALARY_PERIOD_OPTIONS } from '@/src/profile/fieldPolicies';
 import { ProfileFields } from './shared/ProfileFields';
-import { findCountryByNameOrCode } from '@/src/data/countries';
+import { countryName, findCountryByNameOrCode } from '@/src/data/countries';
+import { countryCurrencyCodes } from '@/src/data/countryCurrencies';
 import { SectionHeader } from './shared/SectionHeader';
 import { useState, useRef } from 'react';
 import type { Profile, SalaryPeriod } from '@/src/types/profile';
@@ -9,6 +10,7 @@ import { useToast } from '@/src/components/ui/useToast';
 import { isValidAmount, isValidProfileCurrency } from '@/src/utils/profileInputValidation';
 import { FormField } from './shared/FormField';
 import { SearchableCurrencySelect } from './shared/SearchableCurrencySelect';
+import { SearchableCountryDropdown } from './shared/SearchableCountryDropdown';
 import { ConfirmRemoveButton } from './shared/ConfirmRemoveButton';
 import { ExpandableCard } from './shared/ExpandableCard';
 import { removeEntryErrors } from './shared/entryErrors';
@@ -52,12 +54,13 @@ function initRow(raw?: {
     period: raw.period ?? 'monthly',
   };
 }
-const started = (row: SalaryRow) => !!(row.currency || row.amount.trim());
+const started = (row: SalaryRow) => !!(row.country || row.currency || row.amount.trim());
 function expectedSalarySummary(row: SalaryRow) {
   const amount = row.amount.trim();
   if (!started(row) && row.period === 'monthly') return 'New entry';
   return (
     <>
+      {row.country && `${countryName(row.country)} · `}
       {[
         row.currency,
         amount && isValidAmount(amount)
@@ -107,10 +110,14 @@ export function SalarySection({ profile, onSave }: Props) {
     onSave,
   );
 
-  const update = (row: SalaryRow, key: keyof SalaryRow, value: string): SalaryRow => ({
-    ...row,
-    [key]: value,
-  });
+  const update = (row: SalaryRow, key: keyof SalaryRow, value: string): SalaryRow => {
+    const currencies = key === 'country' && !row.currency ? countryCurrencyCodes(value) : [];
+    return {
+      ...row,
+      [key]: value,
+      ...(currencies.length === 1 && { currency: currencies[0] }),
+    };
+  };
   const checkRow = (prefix: string, row: SalaryRow) => {
     const nextErrors = rowErrors(row);
     setErrors((previous) => ({
@@ -168,6 +175,16 @@ export function SalarySection({ profile, onSave }: Props) {
         index={expectedIndex}
         scope={isCurrent ? 'currentSalary' : 'expectedSalary'}
         renderers={{
+          country: (field) => (
+            <FormField label={`${field.label} (optional)`}>
+              <SearchableCountryDropdown
+                id={field.inputId}
+                value={row.country}
+                onChange={(value) => change('country', value)}
+                showCurrencies
+              />
+            </FormField>
+          ),
           amount: (field) => (
             <FormField
               label={field.label}

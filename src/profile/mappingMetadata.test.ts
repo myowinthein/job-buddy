@@ -87,7 +87,12 @@ it('preserves marker order used to anchor repeated rule matches', () => {
     'languages.language',
     'languages.proficiency',
   ]);
-  expect(repeatingEntryMarkers('salary.expected')).toEqual(['salary.expected.formatted']);
+  expect(repeatingEntryMarkers('salary.expected')).toEqual([
+    'salary.expected.formatted',
+    'salary.expected.country',
+    'salary.expected.currency',
+    'salary.expected.period',
+  ]);
 });
 
 it('requires every dictionary marker in a repeated family to have a catalog mapping path', () => {

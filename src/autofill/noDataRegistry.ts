@@ -1,8 +1,11 @@
+import type { ExpectedSalaryEntry } from '../types/profile';
+
 export interface NoDataEntry {
   element: HTMLElement;
   fieldPath: string;
   confidence: number;
   identity: string;
+  pinnedSalaryEntry?: Pick<ExpectedSalaryEntry, 'country' | 'currency' | 'period'> | null;
 }
 
 /**
