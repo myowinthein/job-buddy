@@ -125,8 +125,8 @@ describe('buildPickerTree', () => {
       expect(sub?.kind).toBe('cluster');
       if (sub && 'rows' in sub) {
         expect(sub.rows.map((r) => r.fieldPath)).toEqual([
-          'salary.current.formatted', 'salary.current.amount', 'salary.current.period',
-          'salary.current.currency',
+          'salary.current.formatted', 'salary.current.amount', 'salary.current.currency',
+          'salary.current.period',
         ]);
         expect(sub.rows.some((r) => r.label === 'Amount' && r.value === '5000')).toBe(true);
       }

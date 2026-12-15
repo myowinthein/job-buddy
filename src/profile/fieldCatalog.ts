@@ -178,11 +178,17 @@ function salaryFields<const Prefix extends 'current' | 'expected.$'>(prefix: Pre
             { path: `salary.${prefix}.amount` },
           ],
         }),
+        compound('country', 'Country', [`salary.${prefix}.country`, `salary.${prefix}.currency`], {
+          // Completion and existing focus requests use this control ID.
+          inputId: storageInputId(`salary.${prefix}.currency`),
+          picker: [
+            { path: `salary.${prefix}.country`, label: prefix === 'current' ? 'Job country' : 'Target country' },
+            { path: `salary.${prefix}.currency`, label: 'Currency' },
+          ],
+        }),
         field('period', 'Period', `salary.${prefix}.period`),
-        field('country', prefix === 'current' ? 'Job country' : 'Target country', `salary.${prefix}.country`),
-        field('currency', 'Currency', `salary.${prefix}.currency`),
       ],
-      'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-x-4',
+      'grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-x-4',
       {
         pickerGroup: {
           label: prefix === 'current' ? 'Current Salary' : 'Expected Salary',

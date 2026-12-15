@@ -26,28 +26,30 @@ it('loads saved expected salaries collapsed with a precise amount, currency and 
   expect((screen.getByPlaceholderText('100000') as HTMLInputElement).value).toBe('1250.75');
 });
 
-it('searches by shared currency, suggests it on an empty row, and preserves an explicit currency', () => {
+it('chooses a country and its currency together even when countries share a currency', () => {
   const { onSave } = renderSection({
     salary: { current: { amount: 5000, currency: 'USD', period: 'monthly' }, expected: [] },
   });
-  const chooseCountry = (label: string, name: string) => {
-    fireEvent.click(screen.getByLabelText(label, { selector: 'button' }));
+  const chooseCountry = (id: string, name: string) => {
+    fireEvent.click(document.getElementById(id)!);
     fireEvent.change(screen.getByRole('combobox', { name: 'Search country or currency…' }), {
       target: { value: 'EUR' },
     });
     expect(screen.getByRole('option', { name: /France\s*,\s*EUR/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('option', { name: new RegExp(`^${name}\\s*,\\s*EUR$`) }));
   };
-  chooseCountry('Target country (optional)', 'Germany');
-  expect(document.getElementById('field-expected-0-country')?.textContent).toContain('Germany');
+  expect(screen.getAllByLabelText('Country', { selector: 'button' })).toHaveLength(2);
+  expect(screen.queryByText('Currency')).toBeNull();
+  chooseCountry('field-expected-0-currency', 'Germany');
+  expect(document.getElementById('field-expected-0-currency')?.textContent).toContain('Germany');
   expect(document.getElementById('field-expected-0-currency')?.textContent).toContain('EUR');
   fireEvent.change(screen.getByPlaceholderText('100000'), { target: { value: '65000' } });
-  chooseCountry('Job country (optional)', 'Netherlands');
-  expect(document.getElementById('field-currentCurrency')?.textContent).toContain('USD');
+  chooseCountry('field-currentCurrency', 'Netherlands');
+  expect(document.getElementById('field-currentCurrency')?.textContent).toContain('EUR');
   fireEvent.click(screen.getByText('Save'));
   expect(onSave).toHaveBeenLastCalledWith({
     salary: {
-      current: { amount: 5000, currency: 'USD', country: 'NL', period: 'monthly' },
+      current: { amount: 5000, currency: 'EUR', country: 'NL', period: 'monthly' },
       expected: [{ amount: 65000, currency: 'EUR', country: 'DE', period: 'monthly' }],
     },
   });
@@ -57,23 +59,27 @@ it('lets a saved country be cleared while keeping the pay and currency', () => {
   const { onSave } = renderSection({
     salary: { current: { amount: 5000, currency: 'EUR', country: 'DE', period: 'monthly' }, expected: [] },
   });
-  fireEvent.click(screen.getByLabelText('Job country (optional)', { selector: 'button' }));
-  fireEvent.click(screen.getByRole('option', { name: 'No country specified' }));
+  fireEvent.click(document.getElementById('field-currentCurrency')!);
+  fireEvent.change(screen.getByRole('combobox', { name: 'Search country or currency…' }), {
+    target: { value: 'EUR' },
+  });
+  fireEvent.click(screen.getByRole('option', { name: /Euro.*currency only.*EUR/ }));
   fireEvent.click(screen.getByText('Save'));
   expect(onSave).toHaveBeenLastCalledWith({
     salary: { current: { amount: 5000, currency: 'EUR', country: undefined, period: 'monthly' }, expected: [] },
   });
 });
 
-it('lists both currencies for a country with multiple options and lets the user choose', () => {
+it('offers separate country-currency pairs when a country uses multiple currencies', () => {
   renderSection({});
-  fireEvent.click(screen.getByLabelText('Target country (optional)', { selector: 'button' }));
+  fireEvent.click(document.getElementById('field-expected-0-currency')!);
   fireEvent.change(screen.getByRole('combobox', { name: 'Search country or currency…' }), {
     target: { value: 'Panama' },
   });
-  fireEvent.click(screen.getByRole('option', { name: /Panama\s*,\s*PAB \/ USD/ }));
+  expect(screen.getByRole('option', { name: /Panama\s*,\s*PAB/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole('option', { name: /Panama\s*,\s*USD/ }));
   expect(document.getElementById('field-expected-0-currency')?.textContent)
-    .toContain('Select currency');
+    .toContain('USD');
 });
 
 describe('SalarySection — current-salary country migration (initCurrentCountry)', () => {
@@ -177,7 +183,7 @@ describe('SalarySection — expected-salary rows', () => {
     fireEvent.change(amountInputs[0], { target: { value: '7000' } });
     fireEvent.click(screen.getByText('Save'));
     expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByText('Choose a currency', { selector: 'p' })).toBeTruthy();
+    expect(screen.getByText('Choose a country or currency', { selector: 'p' })).toBeTruthy();
   });
 
   it('rejects a negative expected-salary amount', () => {
@@ -225,25 +231,26 @@ describe('SalarySection — expected-salary rows', () => {
   });
 });
 
-describe('SalarySection — currency selection', () => {
-  it('saves a selected currency without requiring a country control', () => {
+describe('SalarySection — saved country and currency', () => {
+  it('preserves a saved currency that is different from the usual currency for that country', () => {
     const { onSave } = renderSection({
       salary: {
-        current: { amount: 5000, currency: 'THB', country: 'TH', period: 'monthly' },
+        current: { amount: 5000, currency: 'SGD', country: 'TH', period: 'monthly' },
         expected: [],
       },
     });
 
-    expect(screen.queryByText('Country')).toBeNull();
-    fireEvent.click(document.getElementById('field-currentCurrency')!);
-    fireEvent.change(screen.getByPlaceholderText('Search by code or name…'), { target: { value: 'SGD' } });
-    fireEvent.click(screen.getByRole('option', { name: /SGD/ }));
+    expect(document.getElementById('field-currentCurrency')?.textContent)
+      .toContain('Thailand');
+    expect(document.getElementById('field-currentCurrency')?.textContent)
+      .toContain('SGD');
+    fireEvent.change(screen.getByPlaceholderText('80000'), { target: { value: '6000' } });
 
     fireEvent.click(screen.getByText('Save'));
 
     expect(onSave).toHaveBeenCalledWith({
       salary: expect.objectContaining({
-        current: expect.objectContaining({ country: 'TH', currency: 'SGD' }),
+        current: expect.objectContaining({ country: 'TH', currency: 'SGD', amount: 6000 }),
       }),
     });
   });

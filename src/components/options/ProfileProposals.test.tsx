@@ -59,7 +59,7 @@ it('saves expected pay independently of current pay and country', () => {
   });
 });
 
-it('lets a currency override the country default', () => {
+it('uses the selected country and currency as a single salary choice', () => {
   const onSave = save();
   show(
     <SalarySection
@@ -73,14 +73,14 @@ it('lets a currency override the country default', () => {
     />,
   );
   fireEvent.click(document.getElementById('field-currentCurrency')!);
-  fireEvent.change(screen.getByPlaceholderText('Search by code or name…'), {
-    target: { value: 'USD' },
+  fireEvent.change(screen.getByPlaceholderText('Search country or currency…'), {
+    target: { value: 'United States' },
   });
-  fireEvent.click(screen.getByRole('option', { name: /USD/ }));
+  fireEvent.click(screen.getByRole('option', { name: /United States.*USD/ }));
   fireEvent.click(screen.getByText('Save'));
   expect(onSave).toHaveBeenCalledWith({
     salary: expect.objectContaining({
-      current: expect.objectContaining({ country: 'TH', currency: 'USD' }),
+      current: expect.objectContaining({ country: 'US', currency: 'USD' }),
     }),
   });
 });

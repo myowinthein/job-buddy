@@ -2,15 +2,13 @@ import { feedback } from '@/src/ui/feedback';
 import { SALARY_PERIOD_OPTIONS } from '@/src/profile/fieldPolicies';
 import { ProfileFields } from './shared/ProfileFields';
 import { countryName, findCountryByNameOrCode } from '@/src/data/countries';
-import { countryCurrencyCodes } from '@/src/data/countryCurrencies';
 import { SectionHeader } from './shared/SectionHeader';
 import { useState, useRef } from 'react';
 import type { Profile, SalaryPeriod } from '@/src/types/profile';
 import { useToast } from '@/src/components/ui/useToast';
 import { isValidAmount, isValidProfileCurrency } from '@/src/utils/profileInputValidation';
 import { FormField } from './shared/FormField';
-import { SearchableCurrencySelect } from './shared/SearchableCurrencySelect';
-import { SearchableCountryDropdown } from './shared/SearchableCountryDropdown';
+import { SalaryCountrySelect } from './shared/SalaryCountrySelect';
 import { ConfirmRemoveButton } from './shared/ConfirmRemoveButton';
 import { ExpandableCard } from './shared/ExpandableCard';
 import { removeEntryErrors } from './shared/entryErrors';
@@ -32,6 +30,7 @@ type SalaryRow = {
   amount: string;
   period: SalaryPeriod;
 };
+type SalaryEdit = Partial<Omit<SalaryRow, 'rowId'>>;
 const emptyRow = (): SalaryRow => ({
   rowId: crypto.randomUUID(),
   country: '',
@@ -78,7 +77,7 @@ function rowErrors(row: SalaryRow): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!row.amount.trim()) errors.amount = 'Enter an amount';
   else if (!isValidAmount(row.amount)) errors.amount = 'Enter a valid amount';
-  if (!row.currency) errors.currency = 'Choose a currency';
+  if (!row.currency) errors.currency = 'Choose a country or currency';
   else if (!isValidProfileCurrency(row.currency))
     errors.currency = 'Select a valid currency';
   return errors;
@@ -110,30 +109,22 @@ export function SalarySection({ profile, onSave }: Props) {
     onSave,
   );
 
-  const update = (row: SalaryRow, key: keyof SalaryRow, value: string): SalaryRow => {
-    const currencies = key === 'country' && !row.currency ? countryCurrencyCodes(value) : [];
-    return {
-      ...row,
-      [key]: value,
-      ...(currencies.length === 1 && { currency: currencies[0] }),
-    };
-  };
   const checkRow = (prefix: string, row: SalaryRow) => {
     const nextErrors = rowErrors(row);
     setErrors((previous) => ({
       ...previous,
       ...Object.fromEntries(
-        ['country', 'currency', 'amount'].map((key) => [`${prefix}.${key}`, nextErrors[key] ?? '']),
+        ['currency', 'amount'].map((key) => [`${prefix}.${key}`, nextErrors[key] ?? '']),
       ),
     }));
   };
-  const changeCurrent = (key: keyof SalaryRow, value: string) => {
-    const next = update(current, key, value);
+  const changeCurrent = (changes: SalaryEdit) => {
+    const next = { ...current, ...changes };
     setCurrent(next);
     checkRow('current', next);
   };
-  const changeExpected = (index: number, key: keyof SalaryRow, value: string) => {
-    const next = update(expected[index], key, value);
+  const changeExpected = (index: number, changes: SalaryEdit) => {
+    const next = { ...expected[index], ...changes };
     setExpected((rows) => rows.map((row, i) => (i === index ? next : row)));
     checkRow(`expected.${index}`, next);
   };
@@ -165,7 +156,7 @@ export function SalarySection({ profile, onSave }: Props) {
   const renderRow = (
     row: SalaryRow,
     prefix: string,
-    change: (key: keyof SalaryRow, value: string) => void,
+    change: (changes: SalaryEdit) => void,
     expectedIndex?: number,
   ) => {
     const isCurrent = expectedIndex === undefined;
@@ -175,16 +166,6 @@ export function SalarySection({ profile, onSave }: Props) {
         index={expectedIndex}
         scope={isCurrent ? 'currentSalary' : 'expectedSalary'}
         renderers={{
-          country: (field) => (
-            <FormField label={`${field.label} (optional)`}>
-              <SearchableCountryDropdown
-                id={field.inputId}
-                value={row.country}
-                onChange={(value) => change('country', value)}
-                showCurrencies
-              />
-            </FormField>
-          ),
           amount: (field) => (
             <FormField
               label={field.label}
@@ -198,21 +179,21 @@ export function SalarySection({ profile, onSave }: Props) {
                 step="any"
                 className={fieldCls(errors[`${prefix}.amount`])}
                 value={row.amount}
-                onChange={(e) => change('amount', e.target.value)}
+                onChange={(e) => change({ amount: e.target.value })}
                 placeholder={isCurrent ? '80000' : '100000'}
               />
             </FormField>
           ),
-          currency: (field) => (
+          country: (field) => (
             <FormField
               label={field.label}
               required={field.required}
               error={errors[`${prefix}.currency`]}
             >
-              <SearchableCurrencySelect
+              <SalaryCountrySelect
                 id={field.inputId}
-                value={row.currency}
-                onChange={(value) => change('currency', value)}
+                value={row}
+                onChange={change}
                 error={errors[`${prefix}.currency`]}
               />
             </FormField>
@@ -223,7 +204,7 @@ export function SalarySection({ profile, onSave }: Props) {
                 id={field.inputId}
                 className={fieldCls()}
                 value={row.period}
-                onChange={(e) => change('period', e.target.value)}
+                onChange={(e) => change({ period: e.target.value === 'annual' ? 'annual' : 'monthly' })}
               >
                 {SALARY_PERIOD_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -282,7 +263,7 @@ export function SalarySection({ profile, onSave }: Props) {
                     {renderRow(
                       row,
                       `expected.${index}`,
-                      (key, value) => changeExpected(index, key, value),
+                      (changes) => changeExpected(index, changes),
                       index,
                     )}
                   </ExpandableCard>

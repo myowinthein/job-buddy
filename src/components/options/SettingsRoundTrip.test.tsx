@@ -258,15 +258,15 @@ it('exports every saved field, resets immediately, and restores the downloaded J
   for (const toggle of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-entry-toggle][aria-expanded="false"]'))) fireEvent.click(toggle);
   expect(value('field-currentAmount')).toBe('90000');
   expect(document.getElementById('field-currentCurrency')!.textContent).toContain('USD');
-  expect(document.getElementById('field-currentCountry')!.textContent).toContain('United States');
+  expect(document.getElementById('field-currentCurrency')!.textContent).toContain('United States');
   profile.salary.expected.forEach((row, i) => {
     expect(value(`field-expected-${i}-amount`)).toBe(String(row.amount));
     expect(document.getElementById(`field-expected-${i}-currency`)!.textContent).toContain(
       row.currency,
     );
   });
-  expect(document.getElementById('field-expected-0-country')!.textContent).toContain('Germany');
-  expect(document.getElementById('field-expected-1-country')!.textContent).toContain('Netherlands');
+  expect(document.getElementById('field-expected-0-currency')!.textContent).toContain('Germany');
+  expect(document.getElementById('field-expected-1-currency')!.textContent).toContain('Netherlands');
   expect(
     screen.getAllByRole('combobox').map((select) => (select as HTMLSelectElement).value),
   ).toEqual(['annual', 'monthly', 'annual']);

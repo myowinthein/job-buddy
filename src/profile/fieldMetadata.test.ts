@@ -12,7 +12,11 @@ import {
 
 it.each([
   ['salary.current.period', 'salary', 'field-currentPeriod'],
+  ['salary.current.country', 'salary', 'field-currentCurrency'],
+  ['salary.current.currency', 'salary', 'field-currentCurrency'],
   ['salary.expected.1.period', 'salary', 'field-expected-1-period'],
+  ['salary.expected.1.country', 'salary', 'field-expected-1-currency'],
+  ['salary.expected.1.currency', 'salary', 'field-expected-1-currency'],
   ['workHistory.1.location.city', 'workHistory', 'field-workHistory-1-locationCity'],
   ['education.1.grade', 'education', 'field-education-1-grade'],
   ['education.1.description', 'education', 'field-education-1-description'],
