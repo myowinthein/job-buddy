@@ -48,7 +48,7 @@ describe('buildPrompt — schema structure matches Profile', () => {
   });
 
   it('excludes local documents while permitting a portfolio URL', () => {
-    expect(prompt).toContain('Under documents, extract only portfolio.url.');
+    expect(prompt).toContain('Under documents, extract only portfolio.url and portfolio.fileUrl.');
     // coverLetter must never appear as a schema key
     expect(prompt).not.toContain('"coverLetter"');
   });

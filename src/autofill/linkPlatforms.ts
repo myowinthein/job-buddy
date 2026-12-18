@@ -9,6 +9,19 @@ type LinkQuestion = {
   name?: string;
   id?: string;
 };
+
+function visibleLinkQuestion(question: LinkQuestion): string {
+  return [question.label, question.ariaLabel, question.visibleLabel, question.placeholder]
+    .find((text) => text?.trim()) ?? '';
+}
+
+export function portfolioDocumentQuestion(question: LinkQuestion): boolean {
+  const text = (question.visibleLabel ?? visibleLinkQuestion(question)).replace(/[_-]+/g, ' ');
+  return /\bportfolio\b/i.test(text)
+    && /\b(?:pdf|document|file)\b/i.test(text)
+    && !/\b(?:website|blog|cv|r[eé]sum[eé]|cover letter|no|not|without)\b/i.test(text);
+}
+
 /** Exact platform names remain different even when their spelling is similar. */
 export function linkPlatform(text: string): string | null {
   const match =
@@ -19,12 +32,7 @@ export function linkPlatform(text: string): string | null {
   return ['x', 'xtwitter'].includes(match[1]) ? 'twitter' : match[1];
 }
 export function requestedLinkPlatform(question: LinkQuestion): string | null {
-  const primary = [
-    question.label,
-    question.ariaLabel,
-    question.visibleLabel,
-    question.placeholder,
-  ].find((text) => text?.trim());
+  const primary = visibleLinkQuestion(question);
   if (primary) return linkPlatform(primary);
   for (const text of [question.name, question.id]) {
     const platform = text && linkPlatform(text);
@@ -37,6 +45,10 @@ export function compatibleLinkPath(
   question: LinkQuestion,
   path: string,
 ): boolean {
+  if (portfolioDocumentQuestion(question))
+    return path === 'documents.portfolio.fileUrl' || path === 'documents.portfolio.file';
+  if (path === 'documents.portfolio.fileUrl'
+    && /\b(?:website|blog)\b/i.test(visibleLinkQuestion(question))) return false;
   const requested = requestedLinkPlatform(question);
   if (!requested) return true;
   const custom = /^links\.custom\.(\d+)\.url$/.exec(path);

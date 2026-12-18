@@ -593,7 +593,10 @@ function validateDocuments(
     );
   }
   if ('portfolio' in docs && typeof docs.portfolio === 'object' && docs.portfolio !== null) {
-    sd.portfolio = validateDocumentEntry('documents.portfolio', docs.portfolio as Record<string, unknown>, err);
+    const portfolio = docs.portfolio as Record<string, unknown>;
+    const entry = { ...validateDocumentEntry('documents.portfolio', portfolio, err) };
+    copyUrl(portfolio, entry, 'documents.portfolio.fileUrl', err);
+    sd.portfolio = entry;
   }
 
   return Object.keys(sd).length > 0 ? (sd as Profile['documents']) : undefined;

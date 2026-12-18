@@ -13,6 +13,7 @@ describe('Minimal Gemini profile payloads', () => {
     expect(payload.documents?.cv.file).toBeUndefined();
     expect(payload.documents?.coverLetter?.file).toBeUndefined();
     expect(payload.documents?.portfolio?.url).toBe(profile.documents.portfolio?.url);
+    expect(payload.documents?.portfolio?.fileUrl).toBeUndefined();
     expect(payload.documents?.portfolio?.file).toBeUndefined();
     expect(payload.id).toBeUndefined();
     expect(payload.personal?.gender).toBeUndefined();
@@ -27,6 +28,13 @@ describe('Minimal Gemini profile payloads', () => {
     expect(payload.personal?.gender).toBe(profile.personal.gender);
     expect(payload.personal?.ethnicity).toBeUndefined();
     expect(payload.personal?.dateOfBirth).toBeUndefined();
+  });
+  it('includes the portfolio document link for an explicit document request', () => {
+    const payload = autofillProfilePayload(profile, [
+      { fieldId: 'field', type: 'text', label: 'Link to your portfolio PDF' },
+    ]);
+    expect(payload.documents?.portfolio?.fileUrl).toBe(profile.documents.portfolio?.fileUrl);
+    expect(payload.documents?.portfolio?.file).toBeUndefined();
   });
   it('keeps birth date and derived age available for an age question', () => {
     const payload = autofillProfilePayload(profile, [

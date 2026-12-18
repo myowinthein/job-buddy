@@ -65,10 +65,12 @@ function DocUploader({
   definition,
   state,
   onChange,
+  fileButtonId,
 }: {
   definition: CatalogField;
   state: DocState;
   onChange: (updates: Partial<DocState>) => void;
+  fileButtonId?: string;
 }) {
   const label = definition.label;
   const urlLabel = definition.inputLabel;
@@ -133,7 +135,9 @@ function DocUploader({
     >
       {urlLabel && (
         <>
-          <h3 className="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-3">{label}</h3>
+          {definition.key !== 'portfolio' && (
+            <h3 className="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-3">{label}</h3>
+          )}
           <FormField label={urlLabel} required={definition.required} error={state.urlError}>
             <input
               id={definition.inputId}
@@ -197,7 +201,7 @@ function DocUploader({
           </div>
         )}
         <button
-          id={urlLabel ? undefined : definition.inputId}
+          id={fileButtonId}
           type="button"
           disabled={state.reading}
           onClick={() => inputRef.current?.click()}
@@ -238,33 +242,38 @@ export function DocumentsSection({ profile, onSave }: Props) {
     initDocState(profile.documents?.coverLetter),
   );
   const [portfolio, setPortfolio] = useState(() =>
-    initDocState({ file: profile.documents?.portfolio?.file }),
+    initDocState({ url: profile.documents?.portfolio?.fileUrl, file: profile.documents?.portfolio?.file }),
   );
   const coverRef = useRef<HTMLDetailsElement>(null);
+  const portfolioRef = useRef<HTMLDetailsElement>(null);
   const { showToast } = useToast();
   const [saving, setSaving] = useState(false);
   const saveDraft = useSectionDraft(
-    { cv: toEntry(cv), coverLetter: toEntry(coverLetter), portfolioFile: portfolio.file },
+    { cv: toEntry(cv), coverLetter: toEntry(coverLetter), portfolio: toEntry(portfolio) },
     onSave,
   );
   const handleSave = async () => {
     const cvError = urlError(cv.url);
     const coverError = urlError(coverLetter.url);
+    const portfolioError = urlError(portfolio.url);
     setCv((value) => ({ ...value, urlError: cvError }));
     setCoverLetter((value) => ({ ...value, urlError: coverError }));
+    setPortfolio((value) => ({ ...value, urlError: portfolioError }));
     if (coverError && coverRef.current) coverRef.current.open = true;
-    if (cvError || coverError || cv.reading || coverLetter.reading || portfolio.reading) return;
+    if (portfolioError && portfolioRef.current) portfolioRef.current.open = true;
+    if (cvError || coverError || portfolioError || cv.reading || coverLetter.reading || portfolio.reading) return;
     setSaving(true);
     const cover = toEntry(coverLetter);
     const portfolioUrl = profile.documents?.portfolio?.url;
+    const { file, url: fileUrl } = toEntry(portfolio);
     await saveSection(
       saveDraft,
       {
         documents: {
           cv: toEntry(cv),
           coverLetter: Object.keys(cover).length ? cover : undefined,
-          portfolio: portfolioUrl || portfolio.file
-            ? { url: portfolioUrl, file: portfolio.file ?? undefined }
+          portfolio: portfolioUrl || fileUrl || file
+            ? { url: portfolioUrl, fileUrl, file }
             : undefined,
         },
       },
@@ -308,12 +317,21 @@ export function DocumentsSection({ profile, onSave }: Props) {
             </ProfileDisclosure>
           ),
           portfolio: (field) => (
-            <ProfileDisclosure open={!!portfolio.file} className="mb-4">
+            <ProfileDisclosure
+              ref={portfolioRef}
+              open={!!(portfolio.file || portfolio.url.trim())}
+              className="mb-4"
+            >
               <summary {...stableDisclosureFocus} className="cursor-pointer text-sm font-medium text-gray-800 dark:text-gray-200">
                 <span className="ml-2">{field.label}</span>
               </summary>
               <div className="mt-3">
-                <DocUploader definition={field} state={portfolio} onChange={(updates) => setPortfolio((value) => ({ ...value, ...updates }))} />
+                <DocUploader
+                  definition={field}
+                  state={portfolio}
+                  fileButtonId="field-portfolio-file"
+                  onChange={(updates) => setPortfolio((value) => ({ ...value, ...updates }))}
+                />
               </div>
             </ProfileDisclosure>
           ),

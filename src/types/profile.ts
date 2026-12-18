@@ -148,7 +148,10 @@ export interface Profile {
   documents: {
     cv: DocumentEntry;
     coverLetter?: DocumentEntry;
-    portfolio?: DocumentEntry;
+    portfolio?: DocumentEntry & {
+      /** Share link for the document. The inherited url is the portfolio website. */
+      fileUrl?: string;
+    };
   };
   derived?: DerivedFields;
 }

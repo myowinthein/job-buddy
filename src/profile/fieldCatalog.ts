@@ -467,11 +467,12 @@ export const PROFILE_FIELD_LAYOUTS = {
       inputLabel: 'Document URL',
       picker: [{ path: 'documents.coverLetter.url' }, { path: 'documents.coverLetter.file', label: 'File' }],
     }),
-    {
-      ...slot('portfolio', 'Portfolio file'),
-      inputId: 'field-portfolio-file',
-      picker: [{ path: 'documents.portfolio.file' }],
-    },
+    field('portfolio', 'Portfolio file', 'documents.portfolio.fileUrl', {
+      inputId: 'field-portfolio-fileUrl',
+      inputLabel: 'Document URL',
+      pickerGroup: {},
+      picker: [{ path: 'documents.portfolio.fileUrl' }, { path: 'documents.portfolio.file', label: 'File' }],
+    }),
   ],
   salary: [
     slot('expected', 'Expected Salary', {

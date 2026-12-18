@@ -11,7 +11,7 @@ const text = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, '
 function comparable(value: string, path: string): string {
   if (/^personal\.phone\./.test(path))
     return /^[+\d\s().-]+$/.test(value) ? value.replace(/[^\d]/g, '') : value;
-  if (/^(links\.|documents\..*\.url)/.test(path)) {
+  if (/^(links\.|documents\..*\.(?:url|fileUrl)$)/.test(path)) {
     try {
       return new URL(value).href;
     } catch {

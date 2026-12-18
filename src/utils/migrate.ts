@@ -104,6 +104,10 @@ export function normalizeProfile(profile: Profile): Profile {
     if (!entry?.url || withScheme(entry.url) === entry.url) continue;
     documents = { ...documents, [key]: { ...entry, url: withScheme(entry.url) } };
   }
+  const fileUrl = documents?.portfolio?.fileUrl;
+  if (fileUrl && withScheme(fileUrl) !== fileUrl) {
+    documents = { ...documents, portfolio: { ...documents.portfolio, fileUrl: withScheme(fileUrl) } };
+  }
 
   if (salary === profile.salary && links === profile.links && documents === profile.documents)
     return profile;

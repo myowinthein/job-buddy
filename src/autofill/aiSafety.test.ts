@@ -15,6 +15,21 @@ profile.id = 'synthetic-private-id';
 profile.personal.gender = 'synthetic-background-detail';
 profile.documents.cv.file!.base64 = 'data:application/pdf;base64,U1lOVEhFVElD';
 const fetchMock = vi.fn();
+
+it('accepts a portfolio document URL only for an explicit document request', () => {
+  const applicant = {
+    ...profile,
+    documents: {
+      ...profile.documents,
+      portfolio: { url: 'https://jane.dev', fileUrl: 'https://example.test/Portfolio.pdf' },
+    },
+  };
+  const field = { fieldId: 'portfolio', type: 'text' as const, label: 'Link to your portfolio PDF' };
+  expect(allowedAIPath(applicant, field, 'documents.portfolio.fileUrl')).toBe(true);
+  expect(allowedAIPath(applicant, field, 'documents.portfolio.url')).toBe(false);
+  expect(allowedAIPath(applicant, { ...field, label: 'Portfolio Website' }, 'documents.portfolio.fileUrl')).toBe(false);
+  expect(allowedAIPath(applicant, { ...field, visibleLabel: '' }, 'documents.portfolio.fileUrl')).toBe(false);
+});
 const response = (items: AIFieldResponse[]) => ({
   ok: true,
   status: 200,

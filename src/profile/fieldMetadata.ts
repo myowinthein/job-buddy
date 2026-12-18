@@ -90,11 +90,14 @@ export function profileReviewMetadata(
   const metadata = profileFieldMetadata(path);
   return (
     metadata && {
-      label: metadata.scope === 'documents' && path.endsWith('.url')
-        ? `${metadata.field.label} URL`
-        : metadata.label,
+      label: path === 'documents.portfolio.file'
+        ? metadata.field.label
+        : metadata.scope === 'documents' && /\.(url|fileUrl)$/.test(path)
+          ? `${metadata.field.label} URL`
+          : metadata.label,
       section: metadata.section,
-      order: sectionIndex(metadata.section) * 1000 + metadata.position,
+      order: sectionIndex(metadata.section) * 1000 + metadata.position
+        + (path === 'documents.portfolio.file' ? 0.1 : 0),
     }
   );
 }
@@ -163,6 +166,8 @@ export function catalogProfileTarget(
   if (path === 'derived.fullName') path = 'personal.firstName';
   if (/^documents\.(cv|coverLetter)\.file/.test(path)) path = path.replace(/\.file.*$/, '.url');
   if (path.startsWith('documents.portfolio.file.')) path = 'documents.portfolio.file';
+  if (path === 'documents.portfolio.file')
+    return { section: 'documents', target: { id: 'field-portfolio-file' } };
   if (path.startsWith('professional.noticePeriod')) {
     return {
       section: 'workHistory',

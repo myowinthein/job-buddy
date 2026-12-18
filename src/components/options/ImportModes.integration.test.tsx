@@ -138,6 +138,33 @@ it('restores two markets with the same currency from a reviewed Google Drive bac
   await waitFor(() => expect(remote.backup?.profile.salary).toEqual(salary));
 });
 
+it('restores and backs up the portfolio document link independently of the website', async () => {
+  const portfolio = {
+    url: 'https://imported.example',
+    fileUrl: 'https://files.example/portfolio.pdf',
+  };
+  const remote = setupDrive({
+    ...DEV_PROFILE,
+    documents: { ...DEV_PROFILE.documents, portfolio },
+  });
+  await saveProfile(DEV_PROFILE);
+  mount();
+  fireEvent.click(await screen.findByText('Connect Google Drive'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Review Changes' }));
+  const review = within(screen.getByRole('dialog'));
+  const links = review.getByRole('button', { name: 'Links' });
+  if (links.getAttribute('aria-expanded') !== 'true') fireEvent.click(links);
+  const website = within(review.getByRole('group', { name: 'Portfolio Website' }));
+  fireEvent.click(website.getByRole('radio', { name: /^Keep Current/ }));
+  const documents = review.getByRole('button', { name: 'Documents' });
+  if (documents.getAttribute('aria-expanded') !== 'true') fireEvent.click(documents);
+  expect((review.getByRole('checkbox', { name: /^Import Portfolio file URL:/ }) as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(review.getByRole('button', { name: /^Restore Selected/ }));
+  const expected = { ...DEV_PROFILE.documents.portfolio, fileUrl: portfolio.fileUrl };
+  await waitFor(async () => expect((await getProfile())?.documents.portfolio).toEqual(expected));
+  await waitFor(() => expect(remote.backup?.profile.documents.portfolio).toEqual(expected));
+});
+
 it.each(['conflict', 'newer-count', 'local-only'] as const)(
   'reconciles %s learned mappings before Drive reports an unchanged profile current', async difference => {
     const remote = setupDrive(DEV_PROFILE);

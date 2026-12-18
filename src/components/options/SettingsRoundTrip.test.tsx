@@ -52,6 +52,7 @@ it('preserves concurrent changes across the portfolio website and file editors',
   const profile = settingsReviewProfile();
   const initialPortfolio = profile.documents.portfolio!;
   const file = { ...initialPortfolio.file!, name: 'replacement-portfolio.pdf' };
+  const latestFileUrl = 'https://example.com/replacement-portfolio.pdf';
   sessionStorage.setItem('jb:ui:section', 'links');
   render(<ToastProvider><App /></ToastProvider>);
 
@@ -60,29 +61,36 @@ it('preserves concurrent changes across the portfolio website and file editors',
   await act(async () => {
     await saveProfile({
       ...profile,
-      documents: { ...profile.documents, portfolio: { ...initialPortfolio, file } },
+      documents: { ...profile.documents, portfolio: { ...initialPortfolio, fileUrl: latestFileUrl, file } },
     });
   });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await screen.findByText('Profile saved.');
   const saved = (await getProfile())!;
-  expect(saved.documents.portfolio).toEqual({ url: 'https://new-portfolio.example', file });
+  expect(saved.documents.portfolio).toEqual({
+    url: 'https://new-portfolio.example', fileUrl: latestFileUrl, file,
+  });
 
   await waitFor(() => expect(screen.queryByText('Unsaved changes')).toBeNull());
   fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
   const portfolio = within(await screen.findByRole('region', { name: 'Portfolio file' }));
   expect(portfolio.getByText(file.name)).toBeTruthy();
+  const documentUrl = portfolio.getByRole('textbox', { name: 'Document URL' });
+  expect(value(documentUrl.id)).toBe(latestFileUrl);
+  fireEvent.change(documentUrl, { target: { value: 'files.example/portfolio.pdf' } });
   fireEvent.click(portfolio.getByRole('button', { name: 'Remove file' }));
   fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
   const latestUrl = 'https://another-portfolio.example';
   await act(async () => {
     await saveProfile({
       ...saved,
-      documents: { ...saved.documents, portfolio: { url: latestUrl, file } },
+      documents: { ...saved.documents, portfolio: { ...saved.documents.portfolio, url: latestUrl } },
     });
   });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-  await waitFor(async () => expect((await getProfile())?.documents.portfolio).toEqual({ url: latestUrl }));
+  await waitFor(async () => expect((await getProfile())?.documents.portfolio).toEqual({
+    url: latestUrl, fileUrl: 'https://files.example/portfolio.pdf',
+  }));
   expect(screen.queryByRole('dialog', { name: 'Review Unsaved Changes' })).toBeNull();
 });
 
@@ -247,6 +255,7 @@ it('exports every saved field, resets immediately, and restores the downloaded J
 
   fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
   expect(value('field-cv')).toBe(profile.documents.cv.url);
+  expect(value('field-portfolio-fileUrl')).toBe(profile.documents.portfolio!.fileUrl);
   expect(screen.queryByRole('textbox', { name: 'Portfolio Website' })).toBeNull();
   expect(screen.getByText('sample-portfolio.pdf')).toBeTruthy();
   expect(screen.getByText('sample-cv.pdf')).toBeTruthy();

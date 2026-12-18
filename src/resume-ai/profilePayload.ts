@@ -2,6 +2,7 @@ import type { Profile } from '../types/profile';
 import type { AIFieldPayload } from './types';
 import { calculateDerivedFields } from '../utils/derivedFields';
 import { projectProfilePaths } from '../utils/profileData';
+import { portfolioDocumentQuestion } from '../autofill/linkPlatforms';
 import {
   PROFILE_POLICY_PATHS,
   profileFieldPolicy,
@@ -36,6 +37,9 @@ export function autofillProfilePayload(
     ethnicity: /\b(ethnicity|ethnic|race|racial)\b/i.test(text),
     veteran: /\bveteran\b/i.test(text),
     disability: /\b(disability|disabled)\b/i.test(text),
+    portfolioDocument: fields.some((field) =>
+      field.type === 'text' && portfolioDocumentQuestion(field),
+    ),
   };
   const paths = PROFILE_POLICY_PATHS.filter((path) => permitted[profileFieldPolicy(path).autofill]);
   return boundProfile(projectProfilePaths({ ...safe, derived: refreshed }, paths));

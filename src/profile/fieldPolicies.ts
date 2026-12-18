@@ -11,7 +11,8 @@ export type AIFieldScope =
   | 'gender'
   | 'ethnicity'
   | 'veteran'
-  | 'disability';
+  | 'disability'
+  | 'portfolioDocument';
 export interface ProfileFieldPolicy {
   type: 'string' | 'number' | 'boolean';
   backup: boolean;
@@ -130,6 +131,7 @@ export const PROFILE_FIELD_POLICIES = {
   'links.custom.$.url': { ...text, maxLength: URL_MAX_LENGTH },
   'documents.cv.url': { ...text, resume: false, maxLength: URL_MAX_LENGTH },
   'documents.coverLetter.url': { ...text, resume: false, maxLength: URL_MAX_LENGTH },
+  'documents.portfolio.fileUrl': { ...text, autofill: 'portfolioDocument', maxLength: URL_MAX_LENGTH },
   'salary.current.amount': number,
   'salary.current.currency': text,
   'salary.current.period': { ...text, options: SALARY_PERIOD_OPTIONS.map((item) => item.value) },

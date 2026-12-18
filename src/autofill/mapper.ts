@@ -5,7 +5,7 @@ import type { FieldSignals } from './signals';
 import { normalize, similarity, PLACEHOLDER_OPTION_NORMS } from './normalizer';
 import { ruleQuestionBlocked } from './ruleContext';
 import { countrySelectSupportsIdentifier } from './countrySelect';
-import { compatibleLinkPath, linkPlatform, requestedLinkPlatform } from './linkPlatforms';
+import { compatibleLinkPath, linkPlatform, portfolioDocumentQuestion, requestedLinkPlatform } from './linkPlatforms';
 import { FIELD_DICTIONARY } from './dictionary';
 import { resolveProfileValue } from './resolver';
 import { precedingChoicePrompt } from './labels';
@@ -143,6 +143,12 @@ function resolveDictionaryHit(
   fieldPath: string,
   signals: FieldSignals,
 ): { fieldPath: string; value: string | null } {
+  if (fieldPath === 'documents.portfolio.fileUrl' || (
+    fieldPath === 'documents.portfolio.file' && portfolioDocumentQuestion(signals)
+  )) {
+    fieldPath = signals.type === 'file' ? 'documents.portfolio.file' : 'documents.portfolio.fileUrl';
+    return { fieldPath, value: resolve(profile, fieldPath) };
+  }
   if (/^documents\.(cv|coverLetter|portfolio)\.(file|url)$/.test(fieldPath)) {
     fieldPath = fieldPath.replace(/\.(file|url)$/, signals.type === 'file' ? '.file' : '.url');
     return { fieldPath, value: resolve(profile, fieldPath) };
@@ -306,7 +312,10 @@ export function mapField(
     };
   }
 
-  const direct = directProfileQuestion(primaryQuestion(signals));
+  const direct = portfolioDocumentQuestion(signals)
+    && ['text', 'url', 'textarea', 'textbox', 'file'].includes(signals.type)
+    ? 'documents.portfolio.fileUrl'
+    : directProfileQuestion(primaryQuestion(signals));
   if (direct) {
     const resolved = resolveDictionaryHit(profile, direct, signals);
     return { ...resolved, confidence: CONF_DICT_EXACT, matchLayer: 'dictionary_exact' };

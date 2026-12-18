@@ -446,6 +446,30 @@ describe('mapField — documents.cv.file vs documents.cv.url disambiguation', ()
   });
 });
 
+describe('mapField — portfolio destinations', () => {
+  const url = 'https://jane.dev';
+  const fileUrl = 'https://files.example/Portfolio.pdf';
+  const file = { name: 'Portfolio.pdf', size: 3, base64: 'YWJj' };
+  const profile = { ...PROFILE, documents: { cv: {}, portfolio: { url, fileUrl, file } } };
+
+  it.each([
+    ['Portfolio Website', 'url', 'documents.portfolio.url', url],
+    ['Portfolio', 'url', 'documents.portfolio.url', url],
+    ['Link to your portfolio PDF', 'url', 'documents.portfolio.fileUrl', fileUrl],
+    ['Portfolio Document URL', 'text', 'documents.portfolio.fileUrl', fileUrl],
+    ['Upload your Portfolio PDF', 'file', 'documents.portfolio.file', file.name],
+  ])('uses the correct value for %s (%s)', (label, type, fieldPath, value) => {
+    expect(mapField(sig({ label, type }), profile, NO_MAPPINGS, DOMAIN)).toMatchObject({ fieldPath, value });
+  });
+
+  it('does not apply a legacy website mapping or fall back to the website for a PDF link', () => {
+    const withoutFileUrl = { ...profile, documents: { cv: {}, portfolio: { url, file } } };
+    const mappings = { [DOMAIN]: { portfoliopdfurl: 'documents.portfolio.url' } };
+    expect(mapField(sig({ label: 'Portfolio PDF URL' }), withoutFileUrl, mappings, DOMAIN))
+      .toMatchObject({ fieldPath: 'documents.portfolio.fileUrl', value: null });
+  });
+});
+
 describe('mapField — signal priority: label beats name/id', () => {
   it('prefers label over name when they point to different fields', () => {
     // Real-world case: name="linkedin" on a "Website, Blog or Portfolio" field

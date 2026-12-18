@@ -80,6 +80,7 @@ function editorValue(profile: Partial<Profile> | null, key: keyof Profile, secti
     return {
       cv: documents?.cv,
       coverLetter: documents?.coverLetter,
+      portfolioFileUrl: documents?.portfolio?.fileUrl,
       portfolioFile: documents?.portfolio?.file,
     };
   }
@@ -91,14 +92,15 @@ function mergeDocumentEdits(
   edits: Profile['documents'],
   latest?: Profile['documents'],
 ): Profile['documents'] {
-  // The file and website are edited independently but share their saved location.
+  // Documents owns the attachment and its link. Links owns the website.
   const attachments = section === 'links' ? latest : edits;
   const file = attachments?.portfolio?.file;
+  const fileUrl = attachments?.portfolio?.fileUrl;
   const url = (section === 'links' ? edits : latest)?.portfolio?.url;
   return {
     cv: attachments?.cv ?? {},
     coverLetter: attachments?.coverLetter,
-    portfolio: url || file ? { url, file } : undefined,
+    portfolio: url || fileUrl || file ? { url, fileUrl, file } : undefined,
   };
 }
 

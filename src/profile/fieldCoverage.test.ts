@@ -149,6 +149,7 @@ it('applies the per-field AI policy before any profile data reaches a request', 
     ['Ethnicity', 'ethnicity'],
     ['Veteran status', 'veteran'],
     ['Disability', 'disability'],
+    ['Link to your portfolio PDF', 'portfolioDocument'],
   ]) {
     const scoped = autofillProfilePayload(profile, [{ fieldId: 'sensitive', type: 'text', label }]);
     const expected = PROFILE_POLICY_PATHS.filter((path) => {

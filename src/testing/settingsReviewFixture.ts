@@ -100,7 +100,11 @@ export function settingsReviewProfile(): Profile {
     },
     documents: {
       cv: { url: 'https://example.com/cv.pdf', file: { ...file, name: 'sample-cv.pdf' } },
-      portfolio: { url: 'https://example.com/portfolio', file: { ...file, name: 'sample-portfolio.pdf' } },
+      portfolio: {
+        url: 'https://example.com/portfolio',
+        fileUrl: 'https://example.com/sample-portfolio.pdf',
+        file: { ...file, name: 'sample-portfolio.pdf' },
+      },
       coverLetter: {
         url: 'https://example.com/cover.pdf',
         file: { ...file, name: 'sample-cover.pdf' },

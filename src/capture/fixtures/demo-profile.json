@@ -110,7 +110,10 @@
       "github": "https://github.com/example"
     },
     "documents": {
-      "portfolio": { "url": "https://alexmorgan.example.com" },
+      "portfolio": {
+        "url": "https://alexmorgan.example.com",
+        "fileUrl": "https://files.morrow.example/alex-portfolio.pdf"
+      },
       "cv": {
         "file": {
           "name": "Alex-Morgan-Sample-Resume.pdf",

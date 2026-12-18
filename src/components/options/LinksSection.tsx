@@ -142,7 +142,7 @@ export function LinksSection({ profile, onSave }: Props) {
         documents: {
           ...profile.documents,
           cv: profile.documents?.cv ?? {},
-          portfolio: portfolio.url || portfolio.file ? portfolio : undefined,
+          portfolio: portfolio.url || portfolio.fileUrl || portfolio.file ? portfolio : undefined,
         },
       },
       showToast,

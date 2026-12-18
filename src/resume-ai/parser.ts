@@ -414,7 +414,15 @@ const FIELD_OPERATIONS: Omit<FieldDef, 'label' | 'section'>[] = [
       const file = v as { name: string; size?: number };
       return [file.name, file.size != null && `${(file.size / 1024).toFixed(1)} KB`].filter(Boolean).join(' · ');
     },
-  },  {
+  },
+  {
+    id: 'documents.portfolio.fileUrl',
+    getValue: (p) => p.documents?.portfolio?.fileUrl ?? null,
+    setValue: setDoublyNestedField('documents', 'portfolio', 'fileUrl'),
+    isEmpty: emptyStr,
+    display: (v) => String(v ?? ''),
+  },
+  {
     id: 'documents.portfolio.file',
     getValue: (p) => p.documents?.portfolio?.file ?? null,
     setValue: setDoublyNestedField('documents', 'portfolio', 'file'),

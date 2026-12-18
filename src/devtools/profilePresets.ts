@@ -77,6 +77,7 @@ export function profilePreset(id: 'empty' | 'required' | 'complete'): Partial<Pr
   };
   profile.documents.portfolio = {
     ...profile.documents.portfolio,
+    fileUrl: 'https://example.com/jane-doe-portfolio.pdf',
     file: sampleDocument('jane-doe-portfolio.pdf', [
       'Jane Doe - Portfolio',
       'https://janedoe.dev',
