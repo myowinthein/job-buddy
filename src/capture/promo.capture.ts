@@ -48,7 +48,7 @@ for (const chapterId of chapterIds) {
         return route.fulfill({
           json: {
             models: [
-              { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/gemini-helium', supportedGenerationMethods: ['generateContent'] },
             ],
           },
         });
@@ -94,7 +94,7 @@ for (const chapterId of chapterIds) {
           profile,
           themePreference: 'dark',
           geminiApiKey: 'synthetic-key',
-          geminiModel: 'gemini-3.8-flash',
+          geminiModel: 'gemini-helium',
           learnedMappings: {
             'job-buddy.myowin.dev': {
               firstname: {

@@ -136,7 +136,7 @@ export class DevelopmentSessionStore {
       } else if (this.active?.sampleAI && !scope) {
         if (names === null || names.includes('geminiApiKey')) result.geminiApiKey = DEV_SAMPLE_API_KEY;
         if (names === null || names.includes('geminiModel'))
-          result.geminiModel = 'gemini-3.8-flash';
+          result.geminiModel = 'gemini-helium';
       }
       if (this.active?.driveDisabled) delete result.driveToken;
     }
@@ -205,7 +205,7 @@ export class DevelopmentSessionStore {
         devProfileDisabled: true,
         geminiDevDisabled: true,
         ...(!original.geminiApiKey
-          ? { geminiApiKey: DEV_SAMPLE_API_KEY, geminiModel: 'gemini-3.8-flash' }
+          ? { geminiApiKey: DEV_SAMPLE_API_KEY, geminiModel: 'gemini-helium' }
           : {}),
       };
       for (const [key, value] of Object.entries(initial))
@@ -266,7 +266,7 @@ export class DevelopmentSessionStore {
               Object.entries(
                 original.geminiApiKey
                   ? original
-                  : { geminiApiKey: DEV_SAMPLE_API_KEY, geminiModel: 'gemini-3.8-flash' },
+                  : { geminiApiKey: DEV_SAMPLE_API_KEY, geminiModel: 'gemini-helium' },
               ).map(([key, value]) => [prefix + key, value]),
             ),
           );

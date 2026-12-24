@@ -375,7 +375,7 @@ describe('Gemini explicit key setup', () => {
     await waitFor(() => expect(validateApiKey).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await act(async () => {
-      finish({ valid: true, model: 'gemini-3.8-flash' });
+      finish({ valid: true, model: 'gemini-helium' });
     });
     expect(saveGeminiSettings).not.toHaveBeenCalled();
   });
@@ -401,16 +401,16 @@ describe('Gemini explicit key setup', () => {
   });
   it('checks and saves a manual model choice with the existing key', async () => {
     vi.mocked(getGeminiSettings).mockResolvedValue(existing);
-    vi.mocked(validateApiKey).mockResolvedValue({ valid: true, model: 'gemini-3.8-flash' });
+    vi.mocked(validateApiKey).mockResolvedValue({ valid: true, model: 'gemini-helium' });
     renderSettings();
     await screen.findByText('Replace Key');
     fireEvent.click(screen.getByText('Model options'));
-    fireEvent.change(screen.getByLabelText('AI Model'), { target: { value: 'gemini-3.8-flash' } });
+    fireEvent.change(screen.getByLabelText('AI Model'), { target: { value: 'gemini-helium' } });
     expect(await screen.findByText('Ready')).toBeTruthy();
     expect(saveGeminiSettings).toHaveBeenCalledWith(
       'saved-key',
-      'gemini-3.8-flash',
-      'gemini-3.8-flash',
+      'gemini-helium',
+      'gemini-helium',
       'original',
       expect.any(Function),
     );

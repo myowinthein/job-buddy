@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { resolveFieldsWithAI } from './gemini';
 
 afterEach(() => vi.unstubAllGlobals());
-it('uses low reasoning for Flash autofill and preserves the faster Flash-Lite default on fallback', async () => {
+it('uses low reasoning for Helium autofill and preserves the faster Flash-Lite default on fallback', async () => {
   const fetchMock = vi
     .fn()
     .mockResolvedValueOnce({ ok: false, status: 503 })
@@ -14,7 +14,7 @@ it('uses low reasoning for Flash autofill and preserves the faster Flash-Lite de
   vi.stubGlobal('fetch', fetchMock);
   await resolveFieldsWithAI(
     'synthetic',
-    'gemini-3.8-flash',
+    'gemini-helium',
     [{ fieldId: 'field_001', type: 'text', label: 'Name' }],
     {},
   );

@@ -1,12 +1,12 @@
 export type GeminiModel =
   | 'gemini-3.5-flash-lite'
-  | 'gemini-3.8-flash';
+  | 'gemini-helium';
 
 // Models tried in order during the background probe. The first model to respond
 // successfully is selected.
 export const GEMINI_MODEL_PRIORITY: GeminiModel[] = [
   'gemini-3.5-flash-lite',
-  'gemini-3.8-flash',
+  'gemini-helium',
 ];
 
 // First candidate for automatic model selection.
@@ -19,20 +19,20 @@ export function fallbackModels(model: GeminiModel): GeminiModel[] {
 
 /** Mapping review answers with JSON and may be long, so it gets a larger output budget. */
 export const MAPPING_REVIEW_GENERATION_CONFIG = {
-  temperature: 0,
   maxOutputTokens: 8192,
   responseMimeType: 'application/json',
 };
 
 export const MODEL_DISPLAY_NAMES: Record<GeminiModel, string> = {
   'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite',
-  'gemini-3.8-flash': 'Gemini 3.8 Flash',
+  'gemini-helium': 'Gemini Helium',
 };
 
 // Persisted model strings can predate the current GeminiModel union (e.g. an
 // older version's model name after a lineup change). Validates and falls back
 // to the current default rather than passing a stale/unknown id to the API.
 export function toGeminiModel(stored: string | null | undefined): GeminiModel {
+  if (stored === 'gemini-3.8-flash') return 'gemini-helium';
   return (GEMINI_MODEL_PRIORITY as string[]).includes(stored ?? '')
     ? (stored as GeminiModel)
     : DEFAULT_GEMINI_MODEL;

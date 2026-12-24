@@ -256,8 +256,8 @@ describe('Gemini settings', () => {
   });
 
   it('saves and retrieves a Gemini model, taking priority over the dev default', async () => {
-    store['geminiModel'] = 'gemini-3.8-flash';
-    expect(await getGeminiModel()).toBe('gemini-3.8-flash');
+    store['geminiModel'] = 'gemini-helium';
+    expect(await getGeminiModel()).toBe('gemini-helium');
   });
 });
 
@@ -352,7 +352,7 @@ describe('clearAllStorage', () => {
     const cleared = await getGeminiSettings();
     await clearAllStorage();
     expect((await getGeminiSettings()).revision).toBe(cleared.revision);
-    expect(await saveGeminiSettings('stale-key', 'gemini-3.8-flash', 'auto', revision)).toBeNull();
+    expect(await saveGeminiSettings('stale-key', 'gemini-helium', 'auto', revision)).toBeNull();
     expect(await getGeminiApiKey()).toBeNull();
   });
   it('rejects a Chrome removal error and leaves the stored profile available', async () => {
@@ -423,7 +423,7 @@ describe('Gemini reset and concurrent updates', () => {
     const original = await getGeminiSettings();
     await clearGeminiSettings();
     expect(
-      await saveGeminiSettings('old-key', 'gemini-3.8-flash', 'auto', original.revision),
+      await saveGeminiSettings('old-key', 'gemini-helium', 'auto', original.revision),
     ).toBeNull();
     expect(await getGeminiApiKey()).toBeNull();
   });
@@ -432,7 +432,7 @@ describe('Gemini reset and concurrent updates', () => {
     const set = vi.spyOn(chrome.storage.local, 'set');
     const saved = await saveGeminiSettings(
       'verified-key',
-      'gemini-3.8-flash',
+      'gemini-helium',
       'auto',
       original.revision,
     );
@@ -440,7 +440,7 @@ describe('Gemini reset and concurrent updates', () => {
     expect(set).toHaveBeenCalledTimes(1);
     expect(set.mock.calls[0][0]).toMatchObject({
       geminiApiKey: 'verified-key',
-      geminiModel: 'gemini-3.8-flash',
+      geminiModel: 'gemini-helium',
       geminiSettingsMeta: { preference: 'auto' },
     });
   });
@@ -449,7 +449,7 @@ describe('Gemini reset and concurrent updates', () => {
     expect(
       await saveGeminiSettings(
         'cancelled-key',
-        'gemini-3.8-flash',
+        'gemini-helium',
         'auto',
         original.revision,
         () => false,
@@ -485,7 +485,7 @@ it('restores the prior credential if a save is cancelled during the Chrome write
   let active = true;
   const pending = saveGeminiSettings(
     'cancelled-key',
-    'gemini-3.8-flash',
+    'gemini-helium',
     'auto',
     original.revision,
     () => active,
@@ -505,7 +505,7 @@ it('serializes reset after a pending key write so credentials cannot return', as
   vi.spyOn(chrome.storage.local, 'set').mockImplementationOnce((items, callback) => {
     finishWrite = () => { Object.assign(store, items); callback?.(); };
   }).mockImplementation(originalSet);
-  const save = saveGeminiSettings('pending-key', 'gemini-3.8-flash', 'auto', original.revision);
+  const save = saveGeminiSettings('pending-key', 'gemini-helium', 'auto', original.revision);
   await vi.waitFor(() => expect(finishWrite).toBeDefined());
   const reset = clearGeminiSettings(); finishWrite();
   await Promise.all([save, reset]);

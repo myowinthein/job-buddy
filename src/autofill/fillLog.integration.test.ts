@@ -13,7 +13,7 @@ vi.mock('@/src/utils/storage', () => ({
   getLearningContext: vi.fn().mockResolvedValue({profileId:'test-profile',revision:null}),
   saveLearnedMappings: vi.fn(),
   getGeminiApiKey: vi.fn().mockResolvedValue('synthetic-secret-key'),
-  getGeminiModel: vi.fn().mockResolvedValue('gemini-3.8-flash'),
+  getGeminiModel: vi.fn().mockResolvedValue('gemini-helium'),
 }));
 vi.mock('./scanner', async (original) => {
   const actual = await original<typeof import('./scanner')>();

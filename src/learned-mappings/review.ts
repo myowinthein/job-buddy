@@ -7,6 +7,8 @@ import { normalize } from '../autofill/normalizer';
 import { profileFieldName } from '../profile/fieldMetadata';
 import { equalJsonValues } from '../utils/equalJsonValues';
 import { MAPPING_REVIEW_GENERATION_CONFIG } from '../resume-ai/types';
+import type { GeminiModel } from '../resume-ai/types';
+import { generationConfigForModel } from '../resume-ai/generationConfig';
 import { feedback } from '../ui/feedback';
 import { isLearnedPath } from '../utils/learnedMappingData';
 import { LEARNED_MAPPING_THRESHOLD } from '../autofill/constants';
@@ -153,7 +155,7 @@ export function mappingReviewBatches(
   const batches: MappingReviewItem[][] = [];
   let batch: MappingReviewItem[] = [];
   const bytes = (entries: MappingReviewItem[]) =>
-    new TextEncoder().encode(mappingReviewBody(entries, catalog)).length;
+    new TextEncoder().encode(mappingReviewBody(entries, catalog, 'gemini-helium')).length;
   for (const item of items) {
     if (bytes([item]) > MAPPING_REVIEW_REQUEST_BYTES)
       throw new Error(feedback.mappingReviewTooLarge);
@@ -173,10 +175,11 @@ export function mappingReviewBatches(
 export function mappingReviewBody(
   items: MappingReviewItem[],
   catalog: ReviewCatalogField[],
+  model: GeminiModel,
 ): string {
   return JSON.stringify({
     contents: [{ parts: [{ text: mappingReviewPrompt(items, catalog) }] }],
-    generationConfig: MAPPING_REVIEW_GENERATION_CONFIG,
+    generationConfig: { ...MAPPING_REVIEW_GENERATION_CONFIG, ...generationConfigForModel(model, 'low') },
   });
 }
 

@@ -54,7 +54,7 @@ describe('Minimal Gemini profile payloads', () => {
     try {
       await extractFromResume(
         'synthetic-key',
-        'gemini-3.8-flash',
+        'gemini-helium',
         'selected-file-only',
         'application/pdf',
         profile,

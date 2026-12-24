@@ -36,7 +36,7 @@ export const test = base.extend<{
     await worker.evaluate(async () => {
       await chrome.storage.local.set({
         geminiApiKey: 'synthetic-key',
-        geminiModel: 'gemini-3.8-flash',
+        geminiModel: 'gemini-helium',
         profile: {
           id: 'synthetic-browser-profile',
           personal: {

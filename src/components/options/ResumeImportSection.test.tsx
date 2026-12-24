@@ -508,7 +508,7 @@ it('ignores a late response from an extraction that was cancelled before a new r
 it('shows the active model and the reason for fallback', async () => {
   vi.mocked(extractFromResume).mockReset().mockImplementation(
     (_key, _model, _data, _mime, _profile, _signal, _links, onAttempt) => {
-      onAttempt?.({ model: 'gemini-3.8-flash', reason: 'timeout' });
+      onAttempt?.({ model: 'gemini-helium', reason: 'timeout' });
       return new Promise(() => {});
     },
   );
@@ -517,7 +517,7 @@ it('shows the active model and the reason for fallback', async () => {
   await selectFile(pdfFile());
   fireEvent.click(screen.getByText('Analyze Resume'));
   const reason = await screen.findByText('The previous model took too long.');
-  expect(screen.getByText('Trying Gemini 3.8 Flash.').parentElement).toBe(reason.parentElement);
+  expect(screen.getByText('Trying Gemini Helium.').parentElement).toBe(reason.parentElement);
   expect(reason.parentElement?.className).toContain('text-amber-700');
 });
 

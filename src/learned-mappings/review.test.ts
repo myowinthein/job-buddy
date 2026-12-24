@@ -30,7 +30,7 @@ import {
 import type { LearnedMappings } from '../types/storage';
 import type { Profile } from '../types/profile';
 
-const model = 'gemini-3.8-flash';
+const model = 'gemini-helium';
 const mappings: LearnedMappings = {
   'jobs.example.test': {
     salary: {
@@ -154,7 +154,7 @@ it('enforces complete, unique results and exact allowed paths', () => {
 });
 
 it('asks Gemini for deterministic JSON with the larger output budget', () => {
-  expect(JSON.parse(mappingReviewBody([salary], catalog)).generationConfig).toEqual({
+  expect(JSON.parse(mappingReviewBody([salary], catalog, 'gemini-3.5-flash-lite')).generationConfig).toEqual({
     temperature: 0,
     maxOutputTokens: 8192,
     responseMimeType: 'application/json',
@@ -172,13 +172,13 @@ it('bounds requests without silently dropping mappings', () => {
     question: `${index}: ${'😀'.repeat(8_000)}`,
   }));
   const bytes = (entries: typeof longQuestions) =>
-    new TextEncoder().encode(mappingReviewBody(entries, catalog)).length;
+    new TextEncoder().encode(mappingReviewBody(entries, catalog, model)).length;
   for (const item of longQuestions) expect(bytes([item])).toBeLessThanOrEqual(96_000);
   expect(bytes(longQuestions)).toBeGreaterThan(96_000);
   const byteBatches = mappingReviewBatches(longQuestions, catalog);
   expect(byteBatches.length).toBeGreaterThan(1);
   for (const batch of byteBatches)
-    expect(new TextEncoder().encode(mappingReviewBody(batch, catalog)).length)
+    expect(new TextEncoder().encode(mappingReviewBody(batch, catalog, model)).length)
       .toBeLessThanOrEqual(96_000);
   expect(byteBatches.flat()).toEqual(longQuestions);
   expect(() => mappingReviewBatches([salary], [{ path: 'x', label: 'a'.repeat(100_000) }])).toThrow(

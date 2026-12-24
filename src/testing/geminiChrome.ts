@@ -7,7 +7,7 @@ export function geminiSeededChrome(profile: Partial<Profile>, extra: Record<stri
     initialData: {
       profile,
       geminiApiKey: 'synthetic-key',
-      geminiModel: 'gemini-3.8-flash',
+      geminiModel: 'gemini-helium',
       geminiDevDisabled: true,
       ...extra,
     },

@@ -38,7 +38,7 @@ describe('parseAutofillResponse (via resolveFieldsWithAI)', () => {
 
   async function resolveWithText(text: string) {
     fetchMock.mockResolvedValueOnce(geminiTextResponse(text));
-    return resolveFieldsWithAI('key', 'gemini-3.8-flash', FIELDS, {});
+    return resolveFieldsWithAI('key', 'gemini-helium', FIELDS, {});
   }
 
   it('rejects non-JSON model output so the popup can report unavailable AI', async () => {
@@ -99,7 +99,7 @@ describe('parseAutofillResponse (via resolveFieldsWithAI)', () => {
       status: 200,
       json: () => Promise.reject(new Error('bad body')),
     });
-    await expect(resolveFieldsWithAI('key', 'gemini-3.8-flash', FIELDS, {})).rejects.toThrow('Invalid AI autofill response');
+    await expect(resolveFieldsWithAI('key', 'gemini-helium', FIELDS, {})).rejects.toThrow('Invalid AI autofill response');
   });
 
   it('accepts a valid empty response as no changes', async () => {
@@ -118,14 +118,14 @@ describe('parseAutofillResponse (via resolveFieldsWithAI)', () => {
   it('throws on a non-ok HTTP status', async () => {
     fetchMock.mockResolvedValue(httpResponse(500));
     await expect(
-      resolveFieldsWithAI('key', 'gemini-3.8-flash', FIELDS, {}),
+      resolveFieldsWithAI('key', 'gemini-helium', FIELDS, {}),
     ).rejects.toThrow('AI autofill request failed: 500');
   });
 
   it('throws a network error when fetch rejects', async () => {
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     await expect(
-      resolveFieldsWithAI('key', 'gemini-3.8-flash', FIELDS, {}),
+      resolveFieldsWithAI('key', 'gemini-helium', FIELDS, {}),
     ).rejects.toThrow('Network error during AI autofill');
   });
 
@@ -133,17 +133,17 @@ describe('parseAutofillResponse (via resolveFieldsWithAI)', () => {
     fetchMock
       .mockResolvedValueOnce(httpResponse(429))
       .mockResolvedValueOnce(geminiTextResponse(JSON.stringify([{ fieldId: 'f1', confidence: 'high' }])));
-    const result = await resolveFieldsWithAI('key', 'gemini-3.8-flash', FIELDS, {});
+    const result = await resolveFieldsWithAI('key', 'gemini-helium', FIELDS, {});
     expect(result).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toContain('gemini-3.8-flash');
+    expect(fetchMock.mock.calls[0][0]).toContain('gemini-helium');
     expect(fetchMock.mock.calls[1][0]).toContain('gemini-3.5-flash-lite'); // GEMINI_MODEL_PRIORITY[0]
   });
 
   it('throws when every model in the fallback list returns 429', async () => {
     fetchMock.mockResolvedValue(httpResponse(429));
     await expect(
-      resolveFieldsWithAI('key', 'gemini-3.8-flash', FIELDS, {}),
+      resolveFieldsWithAI('key', 'gemini-helium', FIELDS, {}),
     ).rejects.toThrow('AI autofill request failed: all models rate limited');
     expect(fetchMock).toHaveBeenCalledTimes(2); // GEMINI_MODEL_PRIORITY length
   });
@@ -151,7 +151,7 @@ describe('parseAutofillResponse (via resolveFieldsWithAI)', () => {
 
 describe('reviewMappingsWithAI model fallback', () => {
   const review = () =>
-    reviewMappingsWithAI('key', 'gemini-3.8-flash', [], [], new AbortController().signal);
+    reviewMappingsWithAI('key', 'gemini-helium', [], [], new AbortController().signal);
 
   it('tries every model when each returns a service error', async () => {
     fetchMock.mockResolvedValue(httpResponse(500));
@@ -237,7 +237,7 @@ describe('validateApiKey', () => {
       .mockResolvedValueOnce(httpResponse(200));
     const result = await validateApiKey('key');
     expect(result.valid).toBe(true);
-    expect(result.model).toBe('gemini-3.8-flash'); // GEMINI_MODEL_PRIORITY[1]
+    expect(result.model).toBe('gemini-helium'); // GEMINI_MODEL_PRIORITY[1]
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -251,7 +251,7 @@ describe('validateApiKey', () => {
       .mockResolvedValueOnce(httpResponse(200));
     const result = await validateApiKey('key');
     expect(result.valid).toBe(true);
-    expect(result.model).toBe('gemini-3.8-flash');
+    expect(result.model).toBe('gemini-helium');
   });
 
   it('skips a 404 model and tries the next', async () => {
@@ -260,7 +260,7 @@ describe('validateApiKey', () => {
       .mockResolvedValueOnce(httpResponse(200));
     const result = await validateApiKey('key');
     expect(result.valid).toBe(true);
-    expect(result.model).toBe('gemini-3.8-flash');
+    expect(result.model).toBe('gemini-helium');
   });
 
   it('returns keyValidNoModel when every model in the priority list fails non-fatally', async () => {
@@ -287,13 +287,23 @@ describe('validateApiKey', () => {
 describe('extractFromResume', () => {
   const PROFILE_STUB = { personal: { firstName: 'Jane' } } as Partial<Profile>;
 
-  function extract(model: GeminiModel = 'gemini-3.8-flash') {
+  function extract(model: GeminiModel = 'gemini-helium') {
     return extractFromResume('key', model, 'base64data', 'application/pdf', PROFILE_STUB);
   }
 
   it('returns the extracted profile parsed from a successful response', async () => {
     fetchMock.mockResolvedValueOnce(
-      geminiTextResponse(JSON.stringify({ personal: { firstName: 'Jane', lastName: 'Doe' } })),
+      httpResponse(200, {
+        candidates: [{
+          content: {
+            parts: [
+              { text: 'Thinking about the document', thought: true },
+              { text: '{"personal":{"firstName":"Jane",' },
+              { text: '"lastName":"Doe"}}' },
+            ],
+          },
+        }],
+      }),
     );
     const result = await extract();
     expect(result).toMatchObject({ personal: { firstName: 'Jane', lastName: 'Doe' } });
@@ -309,10 +319,14 @@ describe('extractFromResume', () => {
     fetchMock
       .mockResolvedValueOnce(httpResponse(429))
       .mockResolvedValueOnce(geminiTextResponse(JSON.stringify({ personal: {} })));
-    await extract('gemini-3.8-flash');
+    await extract('gemini-helium');
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toContain('gemini-3.8-flash');
+    expect(fetchMock.mock.calls[0][0]).toContain('gemini-helium');
     expect(fetchMock.mock.calls[1][0]).toContain('gemini-3.5-flash-lite'); // GEMINI_MODEL_PRIORITY[0]
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).generationConfig)
+      .toEqual({ thinkingConfig: { thinkingLevel: 'medium' } });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).generationConfig)
+      .toEqual({ temperature: 0 });
   });
 
   it('throws rate_limit when every model in the probe list returns 429', async () => {
@@ -378,13 +392,13 @@ describe('Gemini credential transport and validation failures', () => {
     await validateApiKey('synthetic-private-key');
     await extractFromResume(
       'synthetic-private-key',
-      'gemini-3.8-flash',
+      'gemini-helium',
       'synthetic-file',
       'application/pdf',
       {},
     );
     fetchMock.mockResolvedValueOnce(geminiTextResponse('[]'));
-    await resolveFieldsWithAI('synthetic-private-key', 'gemini-3.8-flash', [], {});
+    await resolveFieldsWithAI('synthetic-private-key', 'gemini-helium', [], {});
     for (const [url, init] of fetchMock.mock.calls) {
       expect(url).not.toContain('synthetic-private-key');
       expect(url).not.toContain('key=');
@@ -429,9 +443,11 @@ describe('Gemini credential transport and validation failures', () => {
   });
   it('checks only the chosen model for an explicit model preference', async () => {
     fetchMock.mockResolvedValue(httpResponse(404));
-    await validateApiKey('key', undefined, 'gemini-3.8-flash');
+    await validateApiKey('key', undefined, 'gemini-helium');
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toContain('gemini-3.8-flash');
+    expect(fetchMock.mock.calls[0][0]).toContain('gemini-helium');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).generationConfig)
+      .toEqual({ maxOutputTokens: 1, thinkingConfig: { thinkingLevel: 'minimal' } });
   });
 });
 
@@ -443,11 +459,11 @@ describe('resume model fallback and response validation', () => {
       init.signal.addEventListener('abort', () => reject(init.signal.reason));
     })).mockResolvedValueOnce(geminiTextResponse('{"personal":{"firstName":"Jane"}}'));
     const onAttempt = vi.fn();
-    const pending = extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {}, undefined, [], onAttempt);
+    const pending = extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {}, undefined, [], onAttempt);
     await vi.advanceTimersByTimeAsync(RESUME_REQUEST_TIMEOUT_MS);
     expect(await pending).toMatchObject({ personal: { firstName: 'Jane' } });
     expect(onAttempt.mock.calls.map(([attempt]) => attempt)).toEqual([
-      { model: 'gemini-3.8-flash', reason: undefined },
+      { model: 'gemini-helium', reason: undefined },
       { model: 'gemini-3.5-flash-lite', reason: 'timeout' },
     ]);
     expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
@@ -459,7 +475,7 @@ describe('resume model fallback and response validation', () => {
       ok: true, status: 200,
       json: () => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))),
     })).mockResolvedValueOnce(geminiTextResponse('{}'));
-    const pending = extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {});
+    const pending = extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {});
     await vi.advanceTimersByTimeAsync(RESUME_REQUEST_TIMEOUT_MS);
     expect(await pending).toEqual({});
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -468,7 +484,7 @@ describe('resume model fallback and response validation', () => {
   it('reports timeout after both models stall, rather than blaming the internet', async () => {
     vi.useFakeTimers();
     fetchMock.mockImplementation((_url, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))));
-    const outcome = extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {}).catch(error => error);
+    const outcome = extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {}).catch(error => error);
     await vi.advanceTimersByTimeAsync(RESUME_REQUEST_TIMEOUT_MS * 2);
     expect(await outcome).toMatchObject({ code: 'timeout' });
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -477,14 +493,14 @@ describe('resume model fallback and response validation', () => {
   it('announces rate limiting and unavailable models without changing the saved preference', async () => {
     fetchMock.mockResolvedValueOnce(httpResponse(429)).mockResolvedValueOnce(geminiTextResponse('{}'));
     const onAttempt = vi.fn();
-    await extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {}, undefined, [], onAttempt);
+    await extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {}, undefined, [], onAttempt);
     expect(onAttempt).toHaveBeenLastCalledWith({ model: 'gemini-3.5-flash-lite', reason: 'rate_limit' });
   });
 
   it('does not try another model after cancellation', async () => {
     const controller = new AbortController();
     fetchMock.mockImplementation((_url, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))));
-    const pending = extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {}, controller.signal);
+    const pending = extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {}, controller.signal);
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -492,7 +508,7 @@ describe('resume model fallback and response validation', () => {
 
   it.each(['[]', 'null', '{"education":"not an array"}', '{"personal":{"email":42}}'])('rejects malformed profile JSON before comparison: %s', output => {
     fetchMock.mockResolvedValueOnce(geminiTextResponse(output));
-    return expect(extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {})).rejects.toMatchObject({ code: 'parse' });
+    return expect(extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {})).rejects.toMatchObject({ code: 'parse' });
   });
 });
 
@@ -505,7 +521,7 @@ it.each(['resume', 'uncertain', undefined, null] as const)(
     const assessment = vi.fn();
     const profile = await extractFromResume(
       'key',
-      'gemini-3.8-flash',
+      'gemini-helium',
       'pdf',
       'application/pdf',
       {},
@@ -525,14 +541,14 @@ it('stops a clear non-resume before validating or returning its personal fields,
     geminiTextResponse(JSON.stringify({ documentType: 'other', personal: { email: 42 } })),
   );
   await expect(
-    extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {}),
+    extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {}),
   ).rejects.toMatchObject({ code: 'not_resume' });
   expect(fetchMock).toHaveBeenCalledOnce();
 });
 it('rejects invalid assessment metadata rather than silently assuming a resume', async () => {
   fetchMock.mockResolvedValueOnce(geminiTextResponse('{"documentType":"probably","personal":{}}'));
   await expect(
-    extractFromResume('key', 'gemini-3.8-flash', 'pdf', 'application/pdf', {}),
+    extractFromResume('key', 'gemini-helium', 'pdf', 'application/pdf', {}),
   ).rejects.toMatchObject({ code: 'parse' });
 });
 
@@ -545,13 +561,13 @@ describe('bounded and cancellable autofill requests', () => {
       fetchMock
         .mockResolvedValueOnce(httpResponse(status))
         .mockResolvedValueOnce(geminiTextResponse('[]'));
-      expect(await resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', fields, {})).toEqual([]);
+      expect(await resolveFieldsWithAI('synthetic', 'gemini-helium', fields, {})).toEqual([]);
       expect(fetchMock).toHaveBeenCalledTimes(2);
     },
   );
   it.each([400, 401, 403])('does not retry permanent status %s', async (status) => {
     fetchMock.mockResolvedValue(httpResponse(status));
-    await expect(resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', fields, {})).rejects.toThrow(
+    await expect(resolveFieldsWithAI('synthetic', 'gemini-helium', fields, {})).rejects.toThrow(
       String(status),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -561,7 +577,7 @@ describe('bounded and cancellable autofill requests', () => {
     fetchMock
       .mockResolvedValueOnce({ ok: true, status: 200, json: () => new Promise(() => {}) })
       .mockResolvedValueOnce(geminiTextResponse('[]'));
-    const pending = resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', fields, {});
+    const pending = resolveFieldsWithAI('synthetic', 'gemini-helium', fields, {});
     await vi.advanceTimersByTimeAsync(GEMINI_REQUEST_TIMEOUT_MS + 1);
     expect(await pending).toEqual([]);
     expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
@@ -583,7 +599,7 @@ describe('bounded and cancellable autofill requests', () => {
     });
     const pending = resolveFieldsWithAI(
       'synthetic',
-      'gemini-3.8-flash',
+      'gemini-helium',
       fields,
       {},
       { signal: controller.signal },
@@ -602,7 +618,7 @@ describe('bounded and cancellable autofill requests', () => {
       return httpResponse(429);
     });
     await expect(
-      resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', fields, {}, { isActive: () => active }),
+      resolveFieldsWithAI('synthetic', 'gemini-helium', fields, {}, { isActive: () => active }),
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -612,7 +628,7 @@ describe('bounded and cancellable autofill requests', () => {
     await expect(
       resolveFieldsWithAI(
         'synthetic',
-        'gemini-3.8-flash',
+        'gemini-helium',
         fields,
         {},
         { signal: controller.signal },
@@ -623,7 +639,7 @@ describe('bounded and cancellable autofill requests', () => {
   it('batches long forms and bounds unrelated profile prose', async () => {
     fetchMock.mockResolvedValue(geminiTextResponse('[]'));
     const many = Array.from({ length: 45 }, (_, i) => ({ ...fields[0], fieldId: `field_${i}` }));
-    await resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', many, {
+    await resolveFieldsWithAI('synthetic', 'gemini-helium', many, {
       workHistory: [{ description: 'x'.repeat(250_000) }],
     });
     expect(fetchMock).toHaveBeenCalledTimes(3);
@@ -645,7 +661,7 @@ describe('bounded and cancellable autofill requests', () => {
     const onUnavailable = vi.fn();
     const many = Array.from({ length: 21 }, (_, i) => ({ ...fields[0], fieldId: `field_${i}` }));
     expect(
-      await resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', many, {}, { onUnavailable }),
+      await resolveFieldsWithAI('synthetic', 'gemini-helium', many, {}, { onUnavailable }),
     ).toHaveLength(1);
     expect(onUnavailable).toHaveBeenCalledOnce();
   });
@@ -671,7 +687,7 @@ describe('bounded and cancellable autofill requests', () => {
       })),
     }));
     const onUnavailable = vi.fn();
-    await resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', many, {}, { onUnavailable });
+    await resolveFieldsWithAI('synthetic', 'gemini-helium', many, {}, { onUnavailable });
 
     const batches = requestedFieldBatches();
     expect(batches.length).toBeGreaterThan(1);
@@ -693,7 +709,7 @@ describe('bounded and cancellable autofill requests', () => {
     const after = { ...fields[0], fieldId: 'after' };
     const onUnavailable = vi.fn();
     await resolveFieldsWithAI(
-      'synthetic', 'gemini-3.8-flash', [before, oversized, after], {}, { onUnavailable },
+      'synthetic', 'gemini-helium', [before, oversized, after], {}, { onUnavailable },
     );
 
     expect(requestedFieldBatches().flat()).toEqual([before, after]);
@@ -707,7 +723,7 @@ describe('bounded and cancellable autofill requests', () => {
       fieldId: `field-${index}`,
     }));
     const onUnavailable = vi.fn();
-    await resolveFieldsWithAI('synthetic', 'gemini-3.8-flash', many, {}, { onUnavailable });
+    await resolveFieldsWithAI('synthetic', 'gemini-helium', many, {}, { onUnavailable });
 
     const batches = requestedFieldBatches();
     expect(batches).toHaveLength(10);

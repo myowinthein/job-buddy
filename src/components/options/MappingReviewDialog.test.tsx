@@ -36,7 +36,7 @@ const assessment = (items: MappingReviewItem[]) => ({
     path: 'salary.expected.0.amount',
     reason: 'The question asks for expected salary.',
   })),
-  model: 'gemini-3.8-flash' as const,
+  model: 'gemini-helium' as const,
 });
 
 function pendingReview() {
@@ -88,7 +88,7 @@ beforeEach(() => {
   });
   vi.mocked(getGeminiSettings).mockResolvedValue({
     apiKey: 'sample-key',
-    model: 'gemini-3.8-flash',
+    model: 'gemini-helium',
     preference: 'auto',
     revision: 'sample',
     verifiedAt: 1,

@@ -57,7 +57,7 @@ const original = {
   themePreference: 'dark',
   quickFillPreferences: { enabled: false, fillMode: 'merge', disabledSites: ['hidden.example'] },
   geminiApiKey: 'original-synthetic-key',
-  geminiModel: 'gemini-3.8-flash',
+  geminiModel: 'gemini-helium',
   geminiSettingsMeta: { revision: 'original' },
   driveToken: 'original-synthetic-token',
   driveBackupState: { accountEmail: 'saved@example.test' },

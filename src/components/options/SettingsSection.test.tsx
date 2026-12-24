@@ -116,7 +116,7 @@ describe('SettingsSection — explicit Gemini saves', () => {
     vi.mocked(checkApiKey).mockResolvedValue('valid');
     vi.mocked(validateApiKey)
       .mockImplementationOnce(() => new Promise(resolve => { resolveFirstProbe = resolve; }))
-      .mockResolvedValueOnce({ valid: true, model: 'gemini-3.8-flash' });
+      .mockResolvedValueOnce({ valid: true, model: 'gemini-helium' });
     renderSection();
     fireEvent.click(await screen.findByText('Replace Key'));
     fireEvent.change(screen.getByLabelText('Gemini API Key'), { target: { value: 'first-key' } });
@@ -127,8 +127,8 @@ describe('SettingsSection — explicit Gemini saves', () => {
     fireEvent.change(screen.getByLabelText('Gemini API Key'), { target: { value: 'second-key' } });
     fireEvent.click(screen.getByText('Save Key'));
     await waitFor(() => expect(saveGeminiSettings).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(saveGeminiSettings).mock.calls[0].slice(0, 4)).toEqual(['second-key', 'gemini-3.8-flash', 'auto', 'original']);
-    await act(async () => { resolveFirstProbe({ valid: true, model: 'gemini-3.8-flash' }); });
+    expect(vi.mocked(saveGeminiSettings).mock.calls[0].slice(0, 4)).toEqual(['second-key', 'gemini-helium', 'auto', 'original']);
+    await act(async () => { resolveFirstProbe({ valid: true, model: 'gemini-helium' }); });
     expect(saveGeminiSettings).toHaveBeenCalledTimes(1);
   });
 });

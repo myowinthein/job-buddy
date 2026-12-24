@@ -771,7 +771,7 @@ describe('AI completion status', () => {
 
 it('records option uncertainty separately from Gemini confidence', async () => {
   vi.mocked(getGeminiApiKey).mockResolvedValue('test-key');
-  vi.mocked(getGeminiModel).mockResolvedValue('gemini-3.8-flash');
+  vi.mocked(getGeminiModel).mockResolvedValue('gemini-helium');
   vi.mocked(resolveFieldsWithAI).mockResolvedValue([
     { fieldId: 'field_001', profilePath: 'personal.firstName', confidence: 'high' },
   ]);
@@ -803,7 +803,7 @@ it.each(['cancelled', 'profile_changed'] as const)(
   'records the actual AI skip reason: %s',
   async (reason) => {
     vi.mocked(getGeminiApiKey).mockResolvedValue('test-key');
-    vi.mocked(getGeminiModel).mockResolvedValue('gemini-3.8-flash');
+    vi.mocked(getGeminiModel).mockResolvedValue('gemini-helium');
     let active = true;
     vi.mocked(resolveFieldsWithAI).mockImplementationOnce(async () => {
       if (reason === 'cancelled') active = false;

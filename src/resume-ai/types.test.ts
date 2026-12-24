@@ -3,8 +3,8 @@ import { toGeminiModel, fallbackModels, DEFAULT_GEMINI_MODEL } from './types';
 
 describe('fallbackModels', () => {
   it('follows with every other model once, in priority order', () => {
-    expect(fallbackModels('gemini-3.8-flash')).toEqual([
-      'gemini-3.8-flash',
+    expect(fallbackModels('gemini-helium')).toEqual([
+      'gemini-helium',
       'gemini-3.5-flash-lite',
     ]);
   });
@@ -12,14 +12,18 @@ describe('fallbackModels', () => {
   it('keeps the priority order when the first model is chosen', () => {
     expect(fallbackModels('gemini-3.5-flash-lite')).toEqual([
       'gemini-3.5-flash-lite',
-      'gemini-3.8-flash',
+      'gemini-helium',
     ]);
   });
 });
 
 describe('toGeminiModel', () => {
+  it('preserves a saved Flash choice by resolving it to Helium', () => {
+    expect(toGeminiModel('gemini-3.8-flash')).toBe('gemini-helium');
+  });
+
   it('returns the stored value when it is a valid GeminiModel', () => {
-    expect(toGeminiModel('gemini-3.8-flash')).toBe('gemini-3.8-flash');
+    expect(toGeminiModel('gemini-helium')).toBe('gemini-helium');
   });
 
   it('falls back to the default for a stale/unknown model id', () => {

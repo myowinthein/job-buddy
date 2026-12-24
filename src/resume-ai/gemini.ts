@@ -1,6 +1,6 @@
 import { feedback } from '@/src/ui/feedback';
 import { runAutofillBatches } from './autofillBatches';
-import { autofillThinkingConfig } from './autofillConfig';
+import { generationConfigForModel } from './generationConfig';
 import { KEY_ERROR_MESSAGES } from './keyErrors';
 export { KEY_ERROR_MESSAGES } from './keyErrors';
 import type { Profile } from '@/src/types/profile';
@@ -77,8 +77,9 @@ function geminiFetch(url: string, apiKey: string, init: RequestInit = {}): Promi
 }
 
 function extractGeminiText(data: unknown): string | undefined {
-  return (data as { candidates?: { content?: { parts?: { text?: string }[] } }[] })
-    ?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts = (data as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] })
+    ?.candidates?.[0]?.content?.parts;
+  return parts?.filter((part) => !part.thought).map((part) => part.text ?? '').join('');
 }
 
 async function responseError(resp: Response): Promise<Exclude<KeyCheckStatus, 'valid'> | 'no_model'> {
@@ -139,7 +140,7 @@ export async function reviewMappingsWithAI(
           method: 'POST',
           signal,
           headers: { 'Content-Type': 'application/json' },
-          body: mappingReviewBody(items, catalog),
+          body: mappingReviewBody(items, catalog, candidate),
         },
         async (response) => {
           if (!response.ok) return { error: await responseError(response) };
@@ -188,7 +189,13 @@ export async function validateApiKey(
       resp = await geminiFetch(endpoint(model), apiKey, {
         method: 'POST', signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: 'Hi' }] }], generationConfig: { maxOutputTokens: 1 } }),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Hi' }] }],
+          generationConfig: {
+            maxOutputTokens: 1,
+            ...(model === 'gemini-helium' && { thinkingConfig: { thinkingLevel: 'minimal' } }),
+          },
+        }),
       });
     } catch (error) {
       const errorCode = requestError(error, signal);
@@ -217,15 +224,12 @@ export async function extractFromResume(
 ): Promise<Partial<Profile>> {
   // Review compares against the current profile locally; extraction needs only the selected file.
   const prompt = buildPrompt('{}', links);
-  const body = JSON.stringify({
-    contents: [{
-      parts: [
-        { inlineData: { mimeType, data: fileBase64 } },
-        { text: prompt },
-      ],
-    }],
-    generationConfig: { temperature: 0 },
-  });
+  const contents = [{
+    parts: [
+      { inlineData: { mimeType, data: fileBase64 } },
+      { text: prompt },
+    ],
+  }];
 
   const modelsToTry = fallbackModels(model);
   let reason: ResumeModelAttempt['reason'];
@@ -234,6 +238,10 @@ export async function extractFromResume(
     if (signal?.aborted) throw signal.reason ?? new DOMException('Cancelled', 'AbortError');
     onAttempt?.({ model: tryModel, reason });
     try {
+      const body = JSON.stringify({
+        contents,
+        generationConfig: generationConfigForModel(tryModel, 'medium'),
+      });
       const result = await geminiRequest(endpoint(tryModel), apiKey, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal,
       }, async response => {
@@ -299,12 +307,12 @@ export async function resolveFieldsWithAI(
 ): Promise<AIFieldResponse[]> {
   const models = fallbackModels(model);
   const encoder = new TextEncoder();
-  const bodyFor = (batch: AIFieldPayload[], candidate: GeminiModel = 'gemini-3.8-flash') =>
+  const bodyFor = (batch: AIFieldPayload[], candidate: GeminiModel = 'gemini-helium') =>
     JSON.stringify({
       contents: [
         { parts: [{ text: buildAutofillPrompt(batch, autofillProfilePayload(profile, batch)) }] },
       ],
-      generationConfig: { temperature: 0, maxOutputTokens: AUTOFILL_OUTPUT_TOKENS, ...autofillThinkingConfig(candidate) },
+      generationConfig: { maxOutputTokens: AUTOFILL_OUTPUT_TOKENS, ...generationConfigForModel(candidate, 'low') },
     });
   if (fields.length > MAX_AI_FIELDS_PER_RUN) options.onUnavailable?.();
   const batches: AIFieldPayload[][] = [];
